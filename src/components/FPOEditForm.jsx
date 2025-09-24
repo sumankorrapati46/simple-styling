@@ -127,9 +127,7 @@ const FPOEditForm = ({ fpo, onClose, onUpdated }) => {
             <p className="edit-subtitle">Update {fpo?.fpoName || 'FPO'} information</p>
           </div>
           <div className="header-right">
-            <button className="close-btn" onClick={handleCancel}>
-              <i className="fas fa-times"></i>
-            </button>
+            <button className="back-btn" onClick={handleCancel}>← Back to FPO</button>
           </div>
         </div>
       </div>

@@ -1,0 +1,142 @@
+/* FPO Employee Dashboard theme */
+
+/* Buttons */
+button, .btn { background:#006838; color:#fff; border:none; border-radius:8px; height:40px; padding:0 14px; cursor:pointer; }
+.btn-danger { background:#dc2626 !important; }
+.btn-warning { background:#f59e0b !important; color:#fff; }
+
+/* Layout wrappers - modern full-width */
+.dashboard-main { padding: 24px; width:100%; max-width:none; }
+.dashboard-content { display:grid; gap: 18px; grid-auto-rows:min-content; }
+.section-card { background:#ffffff; border:1px solid #e5e7eb; border-radius:14px; padding:18px; box-shadow:0 12px 28px rgba(2,6,23,.06); }
+.quick-actions-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px; }
+/* Styles for Page FPOEmployeeDashboard */
+
+.admin-loading {
+}
+
+.spinner {
+}
+
+.admin-error {
+}
+
+.dashboard {
+}
+
+.dashboard-header {
+}
+
+.header-left {
+}
+
+.logo-section {
+}
+
+.logo-title {
+}
+
+.logo-subtitle {
+}
+
+.header-right {
+}
+
+.dashboard-sidebar {
+}
+
+.sidebar-header {
+}
+
+.sidebar-welcome {
+}
+
+.sidebar-role {
+}
+
+.sidebar-nav {
+}
+
+.fas {
+}
+
+.fa-user-clock {
+}
+
+.fa-user-check {
+}
+
+.fa-users {
+}
+
+.dashboard-main {
+}
+
+.welcome-section {
+}
+
+.welcome-title {
+}
+
+.welcome-subtitle {
+}
+
+.stats-grid {
+}
+
+.stats-card {
+}
+
+.stats-icon {
+}
+
+.stats-content {
+}
+
+.stats-value {
+}
+
+.stats-label {
+}
+
+.panel {
+}
+
+.input {
+}
+
+.btn {
+}
+
+.primary {
+}
+
+.fpo-table {
+}
+
+.close-btn {
+}
+
+.fa-times {
+}
+
+.modal-overlay {
+}
+
+.modal-content {
+}
+
+.modal-header {
+}
+
+.modal-close {
+}
+
+.modal-body {
+}
+
+.info-grid {
+}
+
+.info-item {
+}

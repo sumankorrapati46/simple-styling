@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { fpoAPI } from '../api/apiService';
 import '../styles/FPOBoardMembersView.css';
 
@@ -10,6 +11,29 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
   const [activeDropdown, setActiveDropdown] = useState(null);
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
+
+  const calculateDropdownPosition = (buttonElement) => {
+    if (!buttonElement) return { top: 0, left: 0 };
+    const rect = buttonElement.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const MENU_WIDTH = 140;
+    const MENU_HEIGHT = 90;
+    const GAP = 8;
+    let top = rect.bottom + GAP + window.scrollY;
+    let left = rect.right - MENU_WIDTH + window.scrollX;
+    if (top + MENU_HEIGHT > window.scrollY + viewportHeight) {
+      top = rect.top - MENU_HEIGHT - GAP + window.scrollY;
+    }
+    const padding = 8;
+    const maxLeft = window.scrollX + viewportWidth - MENU_WIDTH - padding;
+    const minLeft = window.scrollX + padding;
+    if (left > maxLeft) left = maxLeft;
+    if (left < minLeft) left = minLeft;
+    if (top < window.scrollY + padding) top = window.scrollY + padding;
+    return { top, left };
+  };
   const [formErrors, setFormErrors] = useState({});
 
   // Form state for creating/editing board members
@@ -29,10 +53,13 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
     }
   }, [fpo?.id]);
 
-  // Close dropdown when clicking outside
+  // Close dropdown when clicking outside (but allow clicks inside portal menu)
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (activeDropdown && !event.target.closest('.action-dropdown')) {
+      if (!activeDropdown) return;
+      const inTrigger = event.target.closest('.action-dropdown');
+      const inMenu = event.target.closest('.board-members-dropdown');
+      if (!inTrigger && !inMenu) {
         setActiveDropdown(null);
       }
     };
@@ -312,15 +339,15 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
             </div>
             <div className="header-right">
               <button 
-                className="close-btn"
+                className="back-to-list-btn"
                 onClick={() => {
                   setShowCreateForm(false);
                   setEditingMember(null);
                   setFormErrors({});
                 }}
-                title="Close"
+                title="Back to list"
               >
-                <i className="fas fa-times"></i>
+                ← Back to List
               </button>
             </div>
           </div>
@@ -483,9 +510,7 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
             <p className="board-members-subtitle">Manage board members for {fpo?.fpoName || 'FPO'}</p>
           </div>
           <div className="header-right">
-            <button className="close-btn" onClick={onClose}>
-              <i className="fas fa-times"></i>
-            </button>
+            <button className="back-btn" onClick={onClose}>← Back to FPO</button>
           </div>
         </div>
       </div>
@@ -604,36 +629,21 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
                       </td>
                       <td className="member-actions">
                         <div className="action-dropdown">
-                          <button 
-                            className="dropdown-toggle"
-                            onClick={() => setActiveDropdown(activeDropdown === member.id ? null : member.id)}
+                          <button
+                            type="button"
+                            className="dropdown-toggle ellipsis"
+                            onClick={(e) => {
+                              const newActive = activeDropdown === member.id ? null : member.id;
+                              setActiveDropdown(newActive);
+                              if (newActive) {
+                                const position = calculateDropdownPosition(e.currentTarget);
+                                setDropdownPosition(position);
+                              }
+                            }}
+                            title="Actions"
                           >
-                            <i className="fas fa-ellipsis-v"></i>
+                            ⋯
                           </button>
-                          {activeDropdown === member.id && (
-                            <div className={`dropdown-menu ${index >= 2 ? 'dropdown-menu-bottom' : 'dropdown-menu-top'}`}>
-                              <button 
-                                className="dropdown-item-enhanced edit-item"
-                                onClick={() => {
-                                  handleEditMember(member);
-                                  setActiveDropdown(null);
-                                }}
-                              >
-                                <i className="fas fa-edit"></i>
-                                Edit
-                              </button>
-                              <button 
-                                className="dropdown-item-enhanced delete-item"
-                                onClick={() => {
-                                  handleDeleteMember(member.id);
-                                  setActiveDropdown(null);
-                                }}
-                              >
-                                <i className="fas fa-trash"></i>
-                                Delete
-                              </button>
-                            </div>
-                          )}
                         </div>
                       </td>
                     </tr>
@@ -674,6 +684,33 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
             </div>
           </div>
         </div>
+        {activeDropdown && createPortal(
+          <div 
+            className="board-members-dropdown"
+            style={{ position: 'fixed', top: dropdownPosition.top, left: dropdownPosition.left, zIndex: 99999 }}
+          >
+            <button 
+              className="dropdown-item-enhanced edit-item"
+              onClick={() => {
+                const member = boardMembers.find(m => m.id === activeDropdown);
+                if (member) handleEditMember(member);
+                setActiveDropdown(null);
+              }}
+            >
+              ✏️ Edit
+            </button>
+            <button 
+              className="dropdown-item-enhanced delete-item"
+              onClick={() => {
+                handleDeleteMember(activeDropdown);
+                setActiveDropdown(null);
+              }}
+            >
+              🗑️ Delete
+            </button>
+          </div>,
+          document.body
+        )}
       </div>
 
     </div>

@@ -1,0 +1,420 @@
+/* Shared dashboard button theme */
+button, .btn { background:#006838; color:#fff; border:none; border-radius:8px; height:40px; padding:0 14px; cursor:pointer; }
+.btn-danger { background:#dc2626 !important; }
+.btn-warning { background:#f59e0b !important; color:#fff; }
+.btn-secondary { background:#f3f4f6; color:#0f172a; border:1px solid #e5e7eb; }
+
+/* Layout wrappers - modern full-width */
+.dashboard-main { padding: 24px; width:100%; max-width:none; }
+.dashboard-content { display:grid; gap: 18px; grid-auto-rows:min-content; }
+.section-card { background:#ffffff; border:1px solid #e5e7eb; border-radius:14px; padding:18px; box-shadow:0 12px 28px rgba(2,6,23,.06); }
+.quick-actions-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px; }
+/* Styles for Page AdminDashboard */
+
+.overview-section {
+}
+
+.overview-header {
+}
+
+.header-left {
+}
+
+.overview-title {
+}
+
+.overview-description {
+}
+
+.header-right {
+}
+
+.overview-actions {
+}
+
+.fas {
+}
+
+.fa-sync-alt {
+}
+
+.stats-grid {
+}
+
+.stats-card {
+}
+
+.stats-icon {
+}
+
+.farmers {
+}
+
+.fa-users {
+}
+
+.stats-title {
+}
+
+.stats-value {
+}
+
+.stats-change {
+}
+
+.positive {
+}
+
+.fa-arrow-up {
+}
+
+.stats-period-indicator {
+}
+
+.employees {
+}
+
+.fa-user-tie {
+}
+
+.negative {
+}
+
+.fa-arrow-down {
+}
+
+.fpo {
+}
+
+.fa-building {
+}
+
+.neutral {
+}
+
+.fa-minus {
+}
+
+.bottom-sections {
+}
+
+.section-card {
+}
+
+.section-header {
+}
+
+.section-description {
+}
+
+.quick-actions-grid {
+}
+
+.fa-user-plus {
+}
+
+.quick-action-btn {
+}
+
+.secondary {
+}
+
+.info {
+}
+
+.fa-chart-bar {
+}
+
+.fa-plus {
+}
+
+.filters-section {
+}
+
+.filter-group {
+}
+
+.filter-label {
+}
+
+.filter-select {
+}
+
+.filter-actions {
+}
+
+.filter-btn-clear {
+}
+
+.fa-times {
+}
+
+.farmer-registration-section {
+}
+
+.section-title {
+}
+
+.section-actions {
+}
+
+.fa-arrow-left {
+}
+
+.farmer-edit-section {
+}
+
+.registration-section {
+}
+
+.registration-management-title {
+}
+
+.employee-stats {
+}
+
+.employee-stats-grid {
+}
+
+.employee-stat-card {
+}
+
+.employee-info {
+}
+
+.employee-kyc-stats {
+}
+
+.kyc-stat {
+}
+
+.stat-number {
+}
+
+.stat-label {
+}
+
+.approved {
+}
+
+.pending {
+}
+
+.refer-back {
+}
+
+.rejected {
+}
+
+.employee-registration-section {
+}
+
+.employee-edit-section {
+}
+
+.kyc-breakdown {
+}
+
+.kyc-breakdown-title {
+}
+
+.kyc-stats-grid {
+}
+
+.kyc-stat-card {
+}
+
+.kyc-stat-number {
+}
+
+.kyc-stat-label {
+}
+
+.employee-kyc-progress-title {
+}
+
+.kyc-progress-section {
+}
+
+.kyc-progress-overview-title {
+}
+
+.kyc-progress-grid {
+}
+
+.progress-card {
+}
+
+.progress-circle {
+}
+
+.progress-number {
+}
+
+.progress-label {
+}
+
+.dashboard {
+}
+
+.dashboard-header {
+}
+
+.logo-section {
+}
+
+.logo-title {
+}
+
+.logo-subtitle {
+}
+
+.user-profile-dropdown {
+}
+
+.user-profile-trigger {
+}
+
+.user-avatar {
+}
+
+.user-avatar-with-upload {
+}
+
+.user-avatar-photo {
+}
+
+.user-avatar-initials {
+}
+
+.avatar-upload-overlay {
+}
+
+.fa-camera {
+}
+
+.user-email {
+}
+
+.dropdown-header {
+}
+
+.user-avatar-large {
+}
+
+.user-details {
+}
+
+.user-name-large {
+}
+
+.dropdown-actions {
+}
+
+.dropdown-action-btn {
+}
+
+.fa-trash {
+}
+
+.fa-key {
+}
+
+.logout {
+}
+
+.fa-sign-out-alt {
+}
+
+.dashboard-sidebar {
+}
+
+.sidebar-header {
+}
+
+.sidebar-welcome {
+}
+
+.sidebar-role {
+}
+
+.sidebar-nav {
+}
+
+.fa-th-large {
+}
+
+.fa-clipboard-check {
+}
+
+.fa-tasks {
+}
+
+.dashboard-main {
+}
+
+.dashboard-content {
+}
+
+.greeting-banner {
+}
+
+.greeting-left {
+}
+
+.greeting-title {
+}
+
+.greeting-subtitle {
+}
+
+.greeting-right {
+}
+
+.greeting-date {
+}
+
+.welcome-section {
+}
+
+.welcome-title {
+}
+
+.welcome-subtitle {
+}
+
+.superadmin-overview-section {
+}
+
+.superadmin-overview-header {
+}
+
+.superadmin-overview-title {
+}
+
+.table-scroll-wrapper {
+}
+
+.switch {
+}
+
+.slider {
+}
+
+.round {
+}
+
+.fpo-creation-section {
+}
+
+.btn {
+}
+
+.btn-secondary {
+}
+
+.toast-container {
+}
+
+.icon {
+}

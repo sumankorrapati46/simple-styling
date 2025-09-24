@@ -312,15 +312,15 @@ const FPOUsersView = ({ fpo, onClose }) => {
             </div>
             <div className="header-right">
               <button
-                className="close-btn"
+                className="back-to-list-btn"
                 onClick={() => {
                   setShowCreateForm(false);
                   setEditingUser(null);
                   setFormErrors({});
                 }}
-                title="Close"
+                title="Back to list"
               >
-                <i className="fas fa-times"></i>
+                ← Back to List
               </button>
             </div>
           </div>
@@ -442,9 +442,7 @@ const FPOUsersView = ({ fpo, onClose }) => {
             <p className="users-subtitle">Manage users and access control for {fpo?.fpoName || 'FPO'}</p>
           </div>
           <div className="header-right">
-            <button className="close-btn" onClick={onClose}>
-              <i className="fas fa-times"></i>
-            </button>
+            <button className="back-to-fpo-btn" onClick={onClose}>← Back to FPO</button>
           </div>
         </div>
       </div>

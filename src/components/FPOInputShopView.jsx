@@ -227,15 +227,15 @@ const FPOInputShopView = ({ fpo, onClose }) => {
             </div>
             <div className="header-right">
               <button
-                className="close-btn"
+                className="back-to-list-btn"
                 onClick={() => {
                   setShowCreateForm(false);
                   setEditingShop(null);
                   setFormErrors({});
                 }}
-                title="Close"
+                title="Back to list"
               >
-                <i className="fas fa-times"></i>
+                ← Back to List
               </button>
             </div>
           </div>
@@ -331,9 +331,7 @@ const FPOInputShopView = ({ fpo, onClose }) => {
             <p className="input-shop-subtitle">Manage input shops and licensing for {fpo?.fpoName || 'FPO'}</p>
           </div>
           <div className="header-right">
-            <button className="close-btn" onClick={onClose}>
-              <i className="fas fa-times"></i>
-            </button>
+            <button className="back-to-fpo-btn" onClick={onClose}>← Back to FPO</button>
           </div>
         </div>
       </div>

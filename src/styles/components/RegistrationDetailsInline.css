@@ -1,0 +1,122 @@
+/* Registration Details - modern layout */
+
+.view-farmer-content {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.04);
+}
+
+.view-farmer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.back-btn {
+  background: #e8f5ee;
+  color: #0f5132;
+  border: 1px solid #cdeee0;
+  height: 36px;
+  border-radius: 999px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.view-farmer-body {
+  padding-top: 6px;
+}
+
+.farmer-details-container {
+  display: grid;
+  gap: 14px;
+}
+
+.detail-section {
+  background: #ffffff;
+  border: 1px solid #eef2f7;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.detail-section h3 {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+  color: #0f172a;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+}
+
+.detail-item {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.detail-item label {
+  color: #475569;
+}
+
+.edit-input {
+  height: 34px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 0 10px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.status-badge.approved { background: #eafaf2; color:#065f46; border:1px solid #cdeee0; }
+.status-badge.rejected { background: #fef2f2; color:#7f1d1d; border:1px solid #fee2e2; }
+.status-badge.pending  { background: #fff7ed; color:#9a3412; border:1px solid #ffedd5; }
+
+@media (max-width: 900px) {
+  .detail-grid { grid-template-columns: 1fr; }
+  .detail-item { grid-template-columns: 1fr; align-items: start; }
+}
+
+.view-farmer-content {
+}
+
+.view-farmer-header {
+}
+
+.back-btn {
+}
+
+.view-farmer-body {
+}
+
+.farmer-details-container {
+}
+
+.detail-section {
+}
+
+.detail-grid {
+}
+
+.detail-item {
+}
+
+.status-badge {
+}
+
+.edit-input {
+}

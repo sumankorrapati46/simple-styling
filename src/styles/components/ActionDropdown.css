@@ -1,0 +1,27 @@
+/* Styles for Component ActionDropdown */
+
+.action-dropdown-container {
+  position: relative;
+}
+
+.dropdown-toggle-btn {
+}
+
+.dropdown-backdrop {
+}
+
+.dropdown-menu-enhanced {
+  font-size: 14px;
+}
+
+.action-icon {
+  color: #0f172a;
+}
+
+.action-label {
+  color: #0f172a;
+  font-weight: 500;
+}
+
+.action-badge {
+}

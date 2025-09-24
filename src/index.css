@@ -12,6 +12,9 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
 
+/* Auto-generated aggregated CSS imports for all components and pages */
+@import './styles/_all.css';
+
 /* Force-disable text selection and set cursor to default for specific non-editable elements */
 h1, h2, h3, h4, h5, h6,
 label,

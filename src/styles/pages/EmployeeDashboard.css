@@ -1,0 +1,702 @@
+/* Shared dashboard button theme */
+button, .btn { background:#006838; color:#fff; border:none; border-radius:8px; height:40px; padding:0 14px; cursor:pointer; }
+.btn-danger { background:#dc2626 !important; }
+.btn-warning { background:#f59e0b !important; color:#fff; }
+.btn-secondary { background:#f3f4f6; color:#0f172a; border:1px solid #e5e7eb; }
+
+/* Layout wrappers - modern full-width */
+.dashboard-main { padding: 24px; width:100%; max-width:none; }
+.dashboard-content { display:grid; gap: 18px; grid-auto-rows:min-content; }
+.section-card { background:#ffffff; border:1px solid #e5e7eb; border-radius:14px; padding:18px; box-shadow:0 12px 28px rgba(2,6,23,.06); }
+.quick-actions-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px; }
+/* Styles for Page EmployeeDashboard */
+
+.employee-overview-section {
+}
+
+.employee-overview-header {
+}
+
+.employee-overview-title {
+}
+
+.employee-overview-description {
+}
+
+.overview-actions {
+}
+
+.fas {
+}
+
+.fa-sync-alt {
+}
+
+.stats-grid {
+}
+
+.stats-card {
+}
+
+.stats-icon {
+}
+
+.farmers {
+}
+
+.fa-users {
+}
+
+.stats-title {
+}
+
+.stats-value {
+}
+
+.stats-change {
+}
+
+.neutral {
+}
+
+.fa-minus {
+}
+
+.stats-period-indicator {
+}
+
+.employees {
+}
+
+.fa-check-circle {
+}
+
+.positive {
+}
+
+.fa-arrow-up {
+}
+
+.fpo {
+}
+
+.fa-clock {
+}
+
+.negative {
+}
+
+.fa-arrow-down {
+}
+
+.fa-building {
+}
+
+.kyc-progress-section-modern {
+}
+
+.section-header-modern {
+}
+
+.section-title-modern {
+}
+
+.fa-chart-pie {
+}
+
+.section-subtitle-modern {
+}
+
+.kyc-progress-grid-modern {
+}
+
+.progress-card-modern {
+}
+
+.approved {
+}
+
+.progress-icon-modern {
+}
+
+.fa-check {
+}
+
+.progress-number-modern {
+}
+
+.progress-label-modern {
+}
+
+.pending {
+}
+
+.refer-back {
+}
+
+.fa-undo {
+}
+
+.rejected {
+}
+
+.fa-times {
+}
+
+.bottom-sections {
+}
+
+.section-card {
+}
+
+.employee-section-header {
+}
+
+.employee-section-title {
+}
+
+.employee-section-description {
+}
+
+.quick-actions-grid {
+}
+
+.fa-user-plus {
+}
+
+.quick-action-btn {
+}
+
+.secondary {
+}
+
+.info {
+}
+
+.fa-chart-line {
+}
+
+.todo-section-modern {
+}
+
+.fa-tasks {
+}
+
+.todo-grid-modern {
+}
+
+.todo-card-modern {
+}
+
+.new-assignments {
+}
+
+.todo-icon-modern {
+}
+
+.todo-title-modern {
+}
+
+.todo-description-modern {
+}
+
+.pending-reviews {
+}
+
+.refer-back-cases {
+}
+
+.fa-exclamation-triangle {
+}
+
+.header-left {
+}
+
+.header-right {
+}
+
+.action-btn-modern {
+}
+
+.primary {
+}
+
+.fa-plus {
+}
+
+.section-accent {
+}
+
+.filters-modern {
+}
+
+.filter-group {
+}
+
+.filter-label {
+}
+
+.filter-select-modern {
+}
+
+.kyc-tabs-modern {
+}
+
+.tab-icon-modern {
+}
+
+.tab-content-modern {
+}
+
+.tab-label-modern {
+}
+
+.tab-count-modern {
+}
+
+.fa-times-circle {
+}
+
+.table-container-modern {
+}
+
+.section-actions-modern {
+}
+
+.fa-arrow-left {
+}
+
+.form-container-modern {
+}
+
+.danger {
+}
+
+.progress-overview-modern {
+}
+
+.progress-bar-modern {
+}
+
+.progress-segment {
+}
+
+.progress-legend {
+}
+
+.legend-item {
+}
+
+.legend-color {
+}
+
+.stats-grid-modern {
+}
+
+.stat-card-modern {
+}
+
+.stat-icon {
+}
+
+.stat-content {
+}
+
+.stat-title {
+}
+
+.stat-numbers {
+}
+
+.stat-number {
+}
+
+.stat-percentage {
+}
+
+.stat-accent {
+}
+
+.metrics-grid {
+}
+
+.metric-item {
+}
+
+.metric-icon {
+}
+
+.metric-content {
+}
+
+.metric-value {
+}
+
+.fa-stopwatch {
+}
+
+.fa-trophy {
+}
+
+.high-priority {
+}
+
+.todo-header {
+}
+
+.priority-badge-modern {
+}
+
+.high {
+}
+
+.todo-icon {
+}
+
+.fa-clipboard-check {
+}
+
+.todo-content {
+}
+
+.todo-title {
+}
+
+.todo-description {
+}
+
+.todo-actions {
+}
+
+.fa-eye {
+}
+
+.todo-accent {
+}
+
+.medium-priority {
+}
+
+.medium {
+}
+
+.fa-hourglass-half {
+}
+
+.warning {
+}
+
+.fa-cogs {
+}
+
+.urgent-priority {
+}
+
+.urgent {
+}
+
+.fa-fire {
+}
+
+.fa-exclamation-circle {
+}
+
+.fa-bolt {
+}
+
+.task-stats-modern {
+}
+
+.task-stat-modern {
+}
+
+.task-stat-icon {
+}
+
+.fa-plus-circle {
+}
+
+.task-stat-content {
+}
+
+.task-stat-number {
+}
+
+.task-stat-label {
+}
+
+.quick-actions-modern {
+}
+
+.quick-action-btn-modern {
+}
+
+.fa-clipboard-list {
+}
+
+.fa-chart-bar {
+}
+
+.kyc-stats-grid-modern {
+}
+
+.kyc-stat-card-modern {
+}
+
+.kyc-stat-icon-modern {
+}
+
+.kyc-stat-content-modern {
+}
+
+.kyc-stat-number-modern {
+}
+
+.kyc-stat-label-modern {
+}
+
+.kyc-stat-accent {
+}
+
+.performance-metrics-modern {
+}
+
+.performance-metric-modern {
+}
+
+.metric-icon-modern {
+}
+
+.metric-content-modern {
+}
+
+.metric-title {
+}
+
+.metric-value-modern {
+}
+
+.activity-overview-modern {
+}
+
+.activity-item-modern {
+}
+
+.activity-icon {
+}
+
+.fa-calendar-check {
+}
+
+.activity-content {
+}
+
+.activity-value {
+}
+
+.fa-calendar-day {
+}
+
+.fa-calendar-week {
+}
+
+.dashboard {
+}
+
+.top-bar {
+}
+
+.dashboard-header {
+}
+
+.logo-section {
+}
+
+.logo-title {
+}
+
+.logo-subtitle {
+}
+
+.user-profile-dropdown {
+}
+
+.user-profile-trigger {
+}
+
+.user-avatar {
+}
+
+.user-avatar-with-upload {
+}
+
+.user-avatar-photo {
+}
+
+.user-avatar-initials {
+}
+
+.avatar-upload-overlay {
+}
+
+.fa-camera {
+}
+
+.user-email {
+}
+
+.dropdown-header {
+}
+
+.user-avatar-large {
+}
+
+.user-details {
+}
+
+.user-name-large {
+}
+
+.dropdown-actions {
+}
+
+.dropdown-action-btn {
+}
+
+.fa-trash {
+}
+
+.fa-key {
+}
+
+.logout {
+}
+
+.fa-sign-out-alt {
+}
+
+.dashboard-sidebar {
+}
+
+.sidebar-header {
+}
+
+.sidebar-welcome {
+}
+
+.sidebar-role {
+}
+
+.sidebar-nav {
+}
+
+.fa-tachometer-alt {
+}
+
+.fa-user {
+}
+
+.fa-id-card {
+}
+
+.dashboard-main {
+}
+
+.dashboard-content {
+}
+
+.greeting-banner {
+}
+
+.greeting-left {
+}
+
+.greeting-title {
+}
+
+.greeting-subtitle {
+}
+
+.greeting-right {
+}
+
+.greeting-date {
+}
+
+.welcome-section {
+}
+
+.welcome-title {
+}
+
+.welcome-subtitle {
+}
+
+.superadmin-overview-section {
+}
+
+.superadmin-overview-header {
+}
+
+.superadmin-overview-title {
+}
+
+.overview-description {
+}
+
+.filters-section {
+}
+
+.filter-select {
+}
+
+.filter-actions {
+}
+
+.filter-btn-clear {
+}
+
+.table-scroll-wrapper {
+}
+
+.switch {
+}
+
+.slider {
+}
+
+.round {
+}
+
+.fpo-creation-section {
+}
+
+.overview-header {
+}
+
+.overview-title {
+}
+
+.btn {
+}
+
+.btn-secondary {
+}
+
+.data-sections-grid {
+}
+
+.details-grid {
+}
+
+.detail-label {
+}
+
+.detail-value {
+}
+
+.toast-container {
+}
+
+.icon {
+}

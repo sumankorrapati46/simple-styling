@@ -1,0 +1,102 @@
+/* Styles for Page FPODashboard */
+
+.fpo-detail-overview {
+}
+
+.card {
+  background:#ffffff;
+  border:1px solid #e5e7eb;
+  border-radius:14px;
+  padding:18px;
+  box-shadow:0 12px 28px rgba(2,6,23,.06);
+}
+
+.fpo-overview {
+}
+
+.stats-grid {
+}
+
+.fpo-list-section {
+}
+
+.section-header {
+}
+
+.btn {
+}
+
+.btn-primary {
+}
+
+.no-selection {
+}
+
+.services-section {
+}
+
+.dashboard {
+}
+
+.fpo-dashboard-container {
+}
+
+.dashboard-header {
+}
+
+.header-left {
+}
+
+.greeting {
+}
+
+.header-right {
+}
+
+.dashboard-content {
+  display:grid;
+  gap:18px;
+  grid-auto-rows:min-content;
+}
+
+.dashboard-sidebar {
+}
+
+.sidebar-nav {
+}
+
+.fas {
+}
+
+.fa-th-large {
+}
+
+.fa-users {
+}
+
+.fa-tools {
+}
+
+.fa-seedling {
+}
+
+.fa-rupee-sign {
+}
+
+.fa-box {
+}
+
+.fa-bell {
+}
+
+.dashboard-main {
+  width:100%;
+  max-width:none;
+  padding:24px;
+}
+
+.selected-fpo-info {
+}
+
+.tab-content {
+}

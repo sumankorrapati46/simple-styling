@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { apiService } from '../api/apiService';
-import '../styles/BulkOperations.css';
+// styles are imported globally via src/styles/_all.css
 
 const BulkOperations = ({ userRole, hideHeader = false }) => {
   const [activeTab, setActiveTab] = useState('import');

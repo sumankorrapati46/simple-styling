@@ -5,7 +5,7 @@ import * as yup from 'yup';
 import { authAPI } from '../api/apiService';
 import { Link, useLocation } from 'react-router-dom';
 // Using shared minimalist styles from Login.css
-import '../styles/Registration.css';
+// styles are imported globally via src/styles/_all.css
 import logo from '../assets/rightlogo.png';
 
 // Update Yup schema for password validation

@@ -1,0 +1,201 @@
+/* Analytics Dashboard - layout and clean visuals */
+
+.analytics-dashboard { padding: 28px; background: linear-gradient(180deg,#eefaf3 0%, #fff 50%, #f6fbf8 100%); min-height: 100vh; }
+.analytics-dashboard-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+.analytics-header-left { display:flex; align-items:center; gap:10px; }
+.analytics-header-logo { height:32px; display: none; }
+.analytics-header-text { display:grid; }
+.analytics-dashboard-title { margin:0; font-size:24px; color:#0f172a; }
+.analytics-dashboard-subtitle { margin:0; color:#475569; font-size:13px; }
+.analytics-header-right { display:flex; gap:8px; align-items:center; }
+.analytics-refresh-btn,.analytics-back-btn { border:1px solid #e5e7eb; background:#f8fafc; border-radius:8px; height:32px; padding:0 10px; cursor:pointer; }
+.analytics-last-updated { color:#64748b; font-size:12px; }
+
+.section-header { display:flex; align-items:center; justify-content:space-between; margin:18px 0 12px; }
+.section-title { margin:0; font-size:18px; color:#0f172a; }
+.section-description { margin:0; color:#64748b; font-size:12px; }
+
+.metrics-grid { display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap:12px; align-items:stretch; }
+.metric-card { min-height: 88px; }
+.metric-card { border-radius:12px; color:#fff; box-shadow: 0 8px 24px rgba(0,0,0,.08); position:relative; overflow:hidden; }
+.metric-card-content { display:flex; gap:12px; align-items:center; padding:14px; }
+.metric-icon { font-size:22px; }
+.metric-info { display:grid; gap:4px; }
+.metric-label { font-size:12px; opacity:.95; }
+.metric-value { font-size:22px; font-weight:800; }
+.metric-trend { font-size:12px; }
+.metric-trend.positive { color:#dcfce7; }
+.metric-trend.negative { color:#fee2e2; }
+.metric-sparkle { position:absolute; right:12px; bottom:8px; opacity:.7; }
+
+.charts-grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:16px; margin-top:22px; margin-bottom: 10px; }
+.chart-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; box-shadow: 0 6px 18px rgba(0,0,0,.04); overflow:hidden; }
+.chart-header { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid #e5e7eb; }
+.chart-title { margin:0; font-size:16px; color:#0f172a; }
+.chart-subtitle { margin:2px 0 0; color:#64748b; font-size:12px; }
+.chart-accent { width:10px; height:10px; border-radius:50%; }
+.chart-content { height:260px; padding:12px; }
+
+.insights-grid { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:16px; margin-top:22px; align-items:stretch; }
+.insight-card { min-height: 110px; }
+.insight-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:12px; color:#0f172a; box-shadow: 0 6px 18px rgba(0,0,0,.04); }
+.insight-card .insight-icon { font-size:18px; }
+.insight-card .insight-content { color:#475569; font-size:12px; }
+
+@media (max-width: 1400px) {
+  .metrics-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .charts-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .insights-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (max-width: 1100px) {
+  .metrics-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .charts-grid { grid-template-columns: 1fr; }
+  .insights-grid { grid-template-columns: 1fr; }
+}
+
+.metric-card-content {
+}
+
+.metric-icon {
+}
+
+.metric-info {
+}
+
+.metric-label {
+}
+
+.metric-value {
+}
+
+.metric-sparkle {
+}
+
+.chart-card {
+}
+
+.chart-header {
+}
+
+.chart-title-section {
+}
+
+.chart-title {
+}
+
+.chart-subtitle {
+}
+
+.chart-accent {
+}
+
+.chart-content {
+}
+
+.analytics-dashboard {
+}
+
+.loading-container {
+}
+
+.loading-spinner {
+}
+
+.analytics-dashboard-header {
+}
+
+.analytics-header-left {
+}
+
+.analytics-header-logo {
+}
+
+.analytics-header-text {
+}
+
+.analytics-dashboard-title {
+}
+
+.analytics-dashboard-subtitle {
+}
+
+.analytics-header-right {
+}
+
+.analytics-last-updated {
+}
+
+.analytics-update-icon {
+}
+
+.analytics-refresh-btn {
+}
+
+.analytics-refresh-icon {
+}
+
+.analytics-back-btn {
+}
+
+.analytics-back-icon {
+}
+
+.error-banner {
+}
+
+.error-icon {
+}
+
+.dashboard-content {
+}
+
+.metrics-section {
+}
+
+.section-header {
+}
+
+.section-title {
+}
+
+.section-description {
+}
+
+.metrics-grid {
+}
+
+.charts-section {
+}
+
+.charts-grid {
+}
+
+.chart-canvas {
+}
+
+.insights-section {
+}
+
+.insights-grid {
+}
+
+.insight-card {
+}
+
+.positive {
+}
+
+.insight-icon {
+}
+
+.insight-content {
+}
+
+.warning {
+}
+
+.info {
+}
+
+.success {
+}

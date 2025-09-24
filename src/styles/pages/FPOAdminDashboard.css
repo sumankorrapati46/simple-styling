@@ -1,0 +1,261 @@
+/* Shared dashboard button theme */
+button, .btn { background:#006838; color:#fff; border:none; border-radius:8px; height:40px; padding:0 14px; cursor:pointer; }
+.btn-danger { background:#dc2626 !important; }
+.btn-warning { background:#f59e0b !important; color:#fff; }
+.btn-secondary { background:#f3f4f6; color:#0f172a; border:1px solid #e5e7eb; }
+
+/* Layout wrappers - modern full-width */
+.dashboard-main { padding: 24px; width:100%; max-width:none; }
+.dashboard-content { display:grid; gap: 18px; grid-auto-rows:min-content; }
+.section-card { background:#ffffff; border:1px solid #e5e7eb; border-radius:14px; padding:18px; box-shadow:0 12px 28px rgba(2,6,23,.06); }
+.quick-actions-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px; }
+/* Styles for Page FPOAdminDashboard */
+
+.admin-loading {
+}
+
+.spinner {
+}
+
+.admin-error {
+}
+
+.dashboard {
+}
+
+.dashboard-header {
+}
+
+.header-left {
+}
+
+.logo-section {
+}
+
+.logo-title {
+}
+
+.logo-subtitle {
+}
+
+.header-right {
+}
+
+.user-profile-dropdown {
+}
+
+.user-profile-trigger {
+}
+
+.user-avatar {
+}
+
+.user-email {
+}
+
+.dropdown-header {
+}
+
+.user-avatar-large {
+}
+
+.user-details {
+}
+
+.user-name-large {
+}
+
+.dropdown-actions {
+}
+
+.dropdown-action-btn {
+}
+
+.fas {
+}
+
+.fa-key {
+}
+
+.logout {
+}
+
+.fa-sign-out-alt {
+}
+
+.dashboard-sidebar {
+}
+
+.sidebar-header {
+}
+
+.sidebar-welcome {
+}
+
+.sidebar-role {
+}
+
+.sidebar-nav {
+}
+
+.fa-th-large {
+}
+
+.fa-users {
+}
+
+.fa-user-tie {
+}
+
+.fa-building {
+}
+
+.dashboard-main {
+}
+
+.welcome-section {
+}
+
+.welcome-title {
+}
+
+.welcome-subtitle {
+}
+
+.stats-grid {
+}
+
+.stats-card {
+}
+
+.stats-icon {
+}
+
+.farmers {
+}
+
+.stats-content {
+}
+
+.stats-value {
+}
+
+.stats-label {
+}
+
+.stats-change {
+}
+
+.positive {
+}
+
+.employees {
+}
+
+.fpo {
+}
+
+.content-grid {
+}
+
+.content-card {
+}
+
+.farmers-card {
+}
+
+.card-header {
+}
+
+.card-icon {
+}
+
+.farmers-icon {
+}
+
+.card-title {
+}
+
+.card-actions {
+}
+
+.btn {
+}
+
+.btn-primary {
+}
+
+.fa-plus {
+}
+
+.btn-secondary {
+}
+
+.fa-eye {
+}
+
+.employees-card {
+}
+
+.employees-icon {
+}
+
+.panel {
+}
+
+.input {
+}
+
+.primary {
+}
+
+.fpo-table {
+}
+
+.close-btn {
+}
+
+.fa-times {
+}
+
+.superadmin-overview-section {
+}
+
+.superadmin-overview-header {
+}
+
+.superadmin-overview-title {
+}
+
+.overview-description {
+}
+
+.overview-actions {
+}
+
+.filters-section {
+}
+
+.filter-group {
+}
+
+.filter-label {
+}
+
+.filter-select {
+}
+
+.filter-input {
+}
+
+.fpo-detail-view {
+}
+
+.fpo-detail-header {
+}
+
+.fa-arrow-left {
+}
+
+.fpo-detail-content {
+}

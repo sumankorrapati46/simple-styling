@@ -257,15 +257,15 @@ const FPOTurnoverView = ({ fpo, onClose }) => {
             </div>
             <div className="header-right">
               <button 
-                className="close-btn"
+                className="back-to-list-btn"
                 onClick={() => {
                   setShowCreateForm(false);
                   setEditingTurnover(null);
                   setFormErrors({});
                 }}
-                title="Close"
+                title="Back to list"
               >
-                <i className="fas fa-times"></i>
+                ← Back to List
               </button>
             </div>
           </div>
@@ -353,9 +353,7 @@ const FPOTurnoverView = ({ fpo, onClose }) => {
             <p className="turnover-subtitle">Manage financial turnover records for {fpo?.fpoName || 'FPO'}</p>
           </div>
           <div className="header-right">
-            <button className="close-btn" onClick={onClose}>
-              <i className="fas fa-times"></i>
-            </button>
+            <button className="back-to-fpo-btn" onClick={onClose}>← Back to FPO</button>
           </div>
         </div>
       </div>

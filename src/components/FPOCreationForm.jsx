@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fpoAPI } from '../api/apiService';
-import '../styles/FPOCreationForm.css';
+// styles are imported globally via src/styles/_all.css
 
 const FPOCreationForm = ({ onClose, onFPOCreated, onSubmit, fpoData }) => {
   const [formData, setFormData] = useState({

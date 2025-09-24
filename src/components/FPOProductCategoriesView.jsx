@@ -222,15 +222,15 @@ const FPOProductCategoriesView = ({ fpo, onClose }) => {
             </div>
             <div className="header-right">
               <button
-                className="close-btn"
+                className="back-to-list-btn"
                 onClick={() => {
                   setShowCreateForm(false);
                   setEditingCategory(null);
                   setFormErrors({});
                 }}
-                title="Close"
+                title="Back to list"
               >
-                <i className="fas fa-times"></i>
+                ← Back to List
               </button>
             </div>
           </div>
@@ -315,11 +315,9 @@ const FPOProductCategoriesView = ({ fpo, onClose }) => {
             <h1 className="product-categories-title">Product Categories Management</h1>
             <p className="product-categories-subtitle">Manage product categories and classifications for {fpo?.fpoName || 'FPO'}</p>
           </div>
-          <div className="header-right">
-            <button className="close-btn" onClick={onClose}>
-              <i className="fas fa-times"></i>
-            </button>
-          </div>
+            <div className="header-right">
+              <button className="back-to-fpo-btn" onClick={onClose}>← Back to FPO</button>
+            </div>
         </div>
       </div>
 
