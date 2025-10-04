@@ -1,88 +1,593 @@
-/* Styles for Component EmployeeRegistrationForm */
+/* Employee Registration Form Styles */
 
-.form-full {
+/* Main Container */
+.employee-form {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+.employee-form.dashboard-mode {
+  max-width: none;
+  width: 100%;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Form Header */
 .form-header {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+  padding: 20px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.form-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: white;
+}
+
+.form-header p {
+  margin: 4px 0 0 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 400;
 }
 
 .close-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 16px;
 }
 
-.fas {
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
 }
 
-.fa-times {
-}
-
-.employee-form {
-}
-
+/* Form Grid Layout */
 .employeeform-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  width: 100%;
+  padding: 24px;
+  flex: 1;
+  overflow-y: auto;
+  max-height: calc(70vh - 100px);
+  align-items: start;
+  grid-template-areas: "left right";
+  min-width: 0;
 }
 
-.frame-photo {
-}
-
-.label {
-}
-
-.optional {
-}
-
-.photo-box {
-}
-
-.photo-preview {
-}
-
-.photo-placeholder {
-}
-
-.error {
+/* Ensure grid items take full width */
+.employeeform-grid > * {
+  width: 100%;
+  min-width: 0;
 }
 
 .form-column-left {
-}
-
-.required {
-}
-
-.input {
+  grid-area: left;
 }
 
 .form-column-right {
+  grid-area: right;
 }
 
-.emp-form-one {
+.form-column-left,
+.form-column-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  flex: 1;
+  width: 100%;
 }
 
-.emp-form-two {
-}
-
-.emp-form-three {
-}
-
-.emp-form-four {
-}
-
-.emp-form-five {
-}
-
-.emp-form-six {
-}
-
-.docinput {
-}
-
-.error-text {
-}
-
+/* Form Groups */
+.emp-form-one,
+.emp-form-two,
+.emp-form-three,
+.emp-form-four,
+.emp-form-five,
+.emp-form-six,
 .emp-form-seven {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  flex: 1;
 }
 
+/* Labels */
+.label {
+  font-weight: 600;
+  font-size: 13px;
+  color: #374151;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.required {
+  color: #dc2626;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.optional {
+  color: #6b7280;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+/* Input Fields */
+.input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #1f2937;
+  background-color: #ffffff;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  height: 44px;
+  box-sizing: border-box;
+  flex: 1;
+  display: block;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.input:invalid {
+  border-color: #dc2626;
+}
+
+.input::placeholder {
+  color: #9ca3af;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: unset;
+  max-width: none;
+  width: auto;
+}
+
+/* Photo Upload Section */
+.frame-photo {
+  margin-bottom: 16px;
+  width: 100%;
+}
+
+.photo-box {
+  width: 100%;
+  height: 140px;
+  border: 2px dashed #d1d5db;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9fafb;
+  transition: all 0.2s ease;
+  margin-bottom: 8px;
+  position: relative;
+  overflow: hidden;
+  min-height: 140px;
+}
+
+.photo-box:hover {
+  border-color: #3b82f6;
+  background: #f0f9ff;
+}
+
+.photo-placeholder {
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.photo-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* Document Upload */
+.docinput {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #1f2937;
+  background-color: #ffffff;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  height: 44px;
+  box-sizing: border-box;
+}
+
+/* Error Messages */
+.error,
+.error-text {
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 4px;
+  display: block;
+}
+
+/* Buttons */
 .employee-btn {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 120px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-family: inherit;
 }
 
+.employee-btn:hover {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.employee-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+}
+
+.employee-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Form Navigation */
 .form-right {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 24px;
+  background: #f8fafc;
+  border-top: 1px solid #e5e7eb;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+/* Special Input Types */
+input[type="date"] {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #6b7280;
+}
+
+input[type="tel"] {
+  letter-spacing: 1px;
+  width: 100%;
+  min-width: 0;
+}
+
+input[type="email"] {
+  width: 100%;
+  min-width: 0;
+}
+
+input[type="text"] {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Ensure all input types have consistent sizing */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+input[type="file"],
+select {
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+}
+
+/* Fix placeholder text truncation */
+.input::placeholder {
+  color: #9ca3af;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: unset;
+  max-width: none;
+  width: auto;
+}
+
+/* Ensure form elements don't overflow */
+.employee-form input,
+.employee-form select {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Force consistent sizing for all form elements */
+.employee-form .emp-form-one input,
+.employee-form .emp-form-one select,
+.employee-form .emp-form-two input,
+.employee-form .emp-form-two select,
+.employee-form .emp-form-three input,
+.employee-form .emp-form-three select,
+.employee-form .emp-form-four input,
+.employee-form .emp-form-four select,
+.employee-form .emp-form-five input,
+.employee-form .emp-form-five select,
+.employee-form .emp-form-six input,
+.employee-form .emp-form-six select,
+.employee-form .emp-form-seven input,
+.employee-form .emp-form-seven select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  flex: 1 !important;
+}
+
+/* Ensure proper width for all input types in the employee form */
+.employee-form input[type="text"],
+.employee-form input[type="email"],
+.employee-form input[type="tel"],
+.employee-form input[type="date"],
+.employee-form input[type="file"],
+.employee-form select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Override any conflicting styles */
+.employee-form input,
+.employee-form select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  height: 44px !important;
+  padding: 12px 14px !important;
+  font-size: 14px !important;
+  border: 2px solid #e5e7eb !important;
+  border-radius: 8px !important;
+  margin: 0 !important;
+  display: block !important;
+}
+
+/* Ensure full width in dashboard mode */
+.employee-form.dashboard-mode {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.employee-form.dashboard-mode .employeeform-grid {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 24px !important;
+}
+
+.employee-form.dashboard-mode .form-column-left,
+.employee-form.dashboard-mode .form-column-right {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+
+/* Force full width for all form elements in dashboard mode */
+.employee-form.dashboard-mode .emp-form-one,
+.employee-form.dashboard-mode .emp-form-two,
+.employee-form.dashboard-mode .emp-form-three,
+.employee-form.dashboard-mode .emp-form-four,
+.employee-form.dashboard-mode .emp-form-five,
+.employee-form.dashboard-mode .emp-form-six,
+.employee-form.dashboard-mode .emp-form-seven {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+
+/* Ensure grid takes full width */
+.employee-form.dashboard-mode .employeeform-grid {
+  grid-template-columns: 1fr 1fr !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+
+/* Select Dropdown Styling */
+select.input {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  padding-right: 40px;
+  appearance: none;
+  cursor: pointer;
+}
+
+select.input:focus {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%233b82f6' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+}
+
+/* File Input Styling */
+input[type="file"] {
+  padding: 8px 12px;
+  background: #f8fafc;
+  border: 2px dashed #d1d5db;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  height: auto;
+  min-height: 44px;
+}
+
+input[type="file"]:hover {
+  border-color: #3b82f6;
+  background: #f0f9ff;
+}
+
+input[type="file"]::-webkit-file-upload-button {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  margin-right: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+input[type="file"]::-webkit-file-upload-button:hover {
+  background: #2563eb;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .employeeform-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 20px;
+  }
+  
+  .employee-form.dashboard-mode {
+    max-height: 75vh;
+  }
+  
+  .employeeform-grid {
+    max-height: calc(75vh - 100px);
+  }
+}
+
+@media (max-width: 768px) {
+  .employee-form.dashboard-mode {
+    max-height: 80vh;
+  }
+  
+  .employeeform-grid {
+    padding: 16px;
+    gap: 16px;
+    max-height: calc(80vh - 100px);
+  }
+  
+  .form-header {
+    padding: 16px;
+  }
+  
+  .form-header h2 {
+    font-size: 18px;
+  }
+  
+  .form-right {
+    padding: 16px;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .employee-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  
+  .photo-box {
+    height: 120px;
+  }
+  
+  .form-column-left,
+  .form-column-right {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .employeeform-grid {
+    padding: 12px;
+    gap: 12px;
+  }
+  
+  .form-header {
+    padding: 12px;
+  }
+  
+  .form-right {
+    padding: 12px;
+  }
+  
+  .input {
+    height: 40px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  
+  .employee-btn {
+    height: 40px;
+    font-size: 13px;
+  }
 }

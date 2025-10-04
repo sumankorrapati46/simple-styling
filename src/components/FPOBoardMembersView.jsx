@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { fpoAPI } from '../api/apiService';
 import '../styles/FPOBoardMembersView.css';
 
-const FPOBoardMembersView = ({ fpo, onClose }) => {
+const FPOBoardMembersView = ({ fpo, onClose, onToast }) => {
   const [boardMembers, setBoardMembers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -11,29 +10,6 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
   const [activeDropdown, setActiveDropdown] = useState(null);
-  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
-
-  const calculateDropdownPosition = (buttonElement) => {
-    if (!buttonElement) return { top: 0, left: 0 };
-    const rect = buttonElement.getBoundingClientRect();
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-    const MENU_WIDTH = 140;
-    const MENU_HEIGHT = 90;
-    const GAP = 8;
-    let top = rect.bottom + GAP + window.scrollY;
-    let left = rect.right - MENU_WIDTH + window.scrollX;
-    if (top + MENU_HEIGHT > window.scrollY + viewportHeight) {
-      top = rect.top - MENU_HEIGHT - GAP + window.scrollY;
-    }
-    const padding = 8;
-    const maxLeft = window.scrollX + viewportWidth - MENU_WIDTH - padding;
-    const minLeft = window.scrollX + padding;
-    if (left > maxLeft) left = maxLeft;
-    if (left < minLeft) left = minLeft;
-    if (top < window.scrollY + padding) top = window.scrollY + padding;
-    return { top, left };
-  };
   const [formErrors, setFormErrors] = useState({});
 
   // Form state for creating/editing board members
@@ -53,13 +29,10 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
     }
   }, [fpo?.id]);
 
-  // Close dropdown when clicking outside (but allow clicks inside portal menu)
+  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (!activeDropdown) return;
-      const inTrigger = event.target.closest('.action-dropdown');
-      const inMenu = event.target.closest('.board-members-dropdown');
-      if (!inTrigger && !inMenu) {
+      if (activeDropdown && !event.target.closest('.action-dropdown')) {
         setActiveDropdown(null);
       }
     };
@@ -161,10 +134,10 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
         loadBoardMembers();
       }, 500);
       
-      alert('Board member created successfully!');
+      onToast && onToast('success', 'Board member created successfully!');
     } catch (error) {
       console.error('Error creating board member:', error);
-      alert('Error creating board member: ' + (error.response?.data?.message || error.message));
+      onToast && onToast('error', 'Error creating board member: ' + (error.response?.data?.message || error.message));
     }
   };
 
@@ -231,10 +204,10 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
         loadBoardMembers();
       }, 500);
       
-      alert('Board member updated successfully!');
+      onToast && onToast('success', 'Board member updated successfully!');
     } catch (error) {
       console.error('Error updating board member:', error);
-      alert('Error updating board member: ' + (error.response?.data?.message || error.message));
+      onToast && onToast('error', 'Error updating board member: ' + (error.response?.data?.message || error.message));
     }
   };
 
@@ -250,7 +223,7 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
       // Find the member to get their current data
       const member = boardMembers.find(m => m.id === memberId);
       if (!member) {
-        alert('Board member not found!');
+        onToast && onToast('error', 'Board member not found!');
         return;
       }
 
@@ -275,11 +248,11 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
       const response = await fpoAPI.updateBoardMember(fpo.id, memberId, updateData);
       console.log('Update response:', response);
       
-      alert(`Board member status updated to ${newStatus}!`);
+      onToast && onToast('success', `Board member status updated to ${newStatus}!`);
       
     } catch (error) {
       console.error('Error updating board member status:', error);
-      alert('Error updating board member status: ' + (error.response?.data?.message || error.message));
+      onToast && onToast('error', 'Error updating board member status: ' + (error.response?.data?.message || error.message));
       
       // Revert the local state on error
       setBoardMembers(prev => prev.map(m => 
@@ -298,10 +271,10 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
           loadBoardMembers();
         }, 500);
         
-        alert('Board member deleted successfully!');
+        onToast && onToast('success', 'Board member deleted successfully!');
       } catch (error) {
         console.error('Error deleting board member:', error);
-        alert('Error deleting board member: ' + (error.response?.data?.message || error.message));
+        onToast && onToast('error', 'Error deleting board member: ' + (error.response?.data?.message || error.message));
       }
     }
   };
@@ -339,15 +312,15 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
             </div>
             <div className="header-right">
               <button 
-                className="back-to-list-btn"
+                className="close-btn"
                 onClick={() => {
                   setShowCreateForm(false);
                   setEditingMember(null);
                   setFormErrors({});
                 }}
-                title="Back to list"
+                title="Close"
               >
-                ← Back to List
+                <i className="fas fa-times"></i>
               </button>
             </div>
           </div>
@@ -510,7 +483,9 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
             <p className="board-members-subtitle">Manage board members for {fpo?.fpoName || 'FPO'}</p>
           </div>
           <div className="header-right">
-            <button className="back-btn" onClick={onClose}>← Back to FPO</button>
+            <button className="close-btn" onClick={onClose}>
+              <i className="fas fa-times"></i>
+            </button>
           </div>
         </div>
       </div>
@@ -629,21 +604,36 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
                       </td>
                       <td className="member-actions">
                         <div className="action-dropdown">
-                          <button
-                            type="button"
-                            className="dropdown-toggle ellipsis"
-                            onClick={(e) => {
-                              const newActive = activeDropdown === member.id ? null : member.id;
-                              setActiveDropdown(newActive);
-                              if (newActive) {
-                                const position = calculateDropdownPosition(e.currentTarget);
-                                setDropdownPosition(position);
-                              }
-                            }}
-                            title="Actions"
+                          <button 
+                            className="dropdown-toggle"
+                            onClick={() => setActiveDropdown(activeDropdown === member.id ? null : member.id)}
                           >
-                            ⋯
+                            <i className="fas fa-ellipsis-v"></i>
                           </button>
+                          {activeDropdown === member.id && (
+                            <div className={`dropdown-menu ${index >= 2 ? 'dropdown-menu-bottom' : 'dropdown-menu-top'}`}>
+                              <button 
+                                className="dropdown-item-enhanced edit-item"
+                                onClick={() => {
+                                  handleEditMember(member);
+                                  setActiveDropdown(null);
+                                }}
+                              >
+                                <i className="fas fa-edit"></i>
+                                Edit
+                              </button>
+                              <button 
+                                className="dropdown-item-enhanced delete-item"
+                                onClick={() => {
+                                  handleDeleteMember(member.id);
+                                  setActiveDropdown(null);
+                                }}
+                              >
+                                <i className="fas fa-trash"></i>
+                                Delete
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -684,33 +674,6 @@ const FPOBoardMembersView = ({ fpo, onClose }) => {
             </div>
           </div>
         </div>
-        {activeDropdown && createPortal(
-          <div 
-            className="board-members-dropdown"
-            style={{ position: 'fixed', top: dropdownPosition.top, left: dropdownPosition.left, zIndex: 99999 }}
-          >
-            <button 
-              className="dropdown-item-enhanced edit-item"
-              onClick={() => {
-                const member = boardMembers.find(m => m.id === activeDropdown);
-                if (member) handleEditMember(member);
-                setActiveDropdown(null);
-              }}
-            >
-              ✏️ Edit
-            </button>
-            <button 
-              className="dropdown-item-enhanced delete-item"
-              onClick={() => {
-                handleDeleteMember(activeDropdown);
-                setActiveDropdown(null);
-              }}
-            >
-              🗑️ Delete
-            </button>
-          </div>,
-          document.body
-        )}
       </div>
 
     </div>

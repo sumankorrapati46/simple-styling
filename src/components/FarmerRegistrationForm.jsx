@@ -1,10 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
+import AddressForm from './AddressForm';
+import { validateAge, validateAgeSync } from '../utils/ageValidation';
+import { configAPI } from '../api/apiService';
+import { useConfiguration } from '../contexts/ConfigurationContext';
 import '../styles/FarmerRegistration.css';
 
 const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClose, onSubmit: onSubmitProp }) => {
   const navigate = useNavigate();
+  const { ageSettings, getEducationTypesForUser, cropNames, cropTypes, validateAge: validateAgeFromContext } = useConfiguration();
   const [currentStep, setCurrentStep] = useState(0);
   const [photoPreviewStep0, setPhotoPreviewStep0] = useState(null);
   const [photoPreviewStep3, setPhotoPreviewStep3] = useState(null);
@@ -15,6 +20,9 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
   const [selectedIrrigationTab, setSelectedIrrigationTab] = useState('Current');
   const [farmerData] = useState(editData);
   const [photoPreview] = useState(editData?.photo || null);
+  const [ageValidationError, setAgeValidationError] = useState('');
+  const [focusedField, setFocusedField] = useState('');
+  const [showValidationErrors, setShowValidationErrors] = useState(false);
 
   // Initialize photo name if editing
   useEffect(() => {
@@ -23,9 +31,53 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
     }
   }, [editData]);
 
+  // Reset validation errors when form first loads
+  useEffect(() => {
+    setShowValidationErrors(false);
+    clearErrors();
+  }, []);
+
+  // Configuration data is now loaded automatically by ConfigurationContext
+  // Get education types from context with a sensible fallback if not configured
+  const educationTypesFromConfig = getEducationTypesForUser('FARMER');
+  const educationTypes = (educationTypesFromConfig && educationTypesFromConfig.length > 0)
+    ? educationTypesFromConfig
+    : [
+        'Primary',
+        'Secondary',
+        'Higher Secondary',
+        'Diploma',
+        'Graduate',
+        'Post Graduate',
+        'Doctorate'
+      ];
+
+  // Age validation function
+  const handleAgeValidation = async (dateOfBirth) => {
+    if (!dateOfBirth) {
+      setAgeValidationError('');
+      return;
+    }
+
+    const today = new Date();
+    const birthDate = new Date(dateOfBirth);
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+
+    // Use validation from ConfigurationContext
+    const validation = validateAgeFromContext(age, 'FARMER');
+    setAgeValidationError(validation.isValid ? '' : validation.message);
+  };
+
   const totalSteps = 8;
 
   const methods = useForm({
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
     defaultValues: {
       // Step 0 - Personal Details
       salutation: editData?.salutation || '',
@@ -43,12 +95,12 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
       photo: editData?.photo || null,
 
       // Step 1 - Address
-      country: editData?.country || 'India',
+      country: editData?.country || '',
       state: editData?.state || '',
       district: editData?.district || '',
       block: editData?.block || '',
       village: editData?.village || '',
-      pincode: editData?.pincode || '',
+      zipcode: editData?.zipcode || editData?.pincode || '',
 
       // Step 2 - Professional Details
       education: editData?.education || '',
@@ -96,16 +148,37 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
     }
   });
 
-  const { register, handleSubmit, watch, setValue, trigger, clearErrors, formState: { errors } } = methods;
+  const { register, handleSubmit, watch, setValue, trigger, clearErrors, setError, formState: { errors } } = methods;
 
-  const cropOptions = {
-    'Cereals': ['Rice', 'Wheat', 'Maize', 'Sorghum', 'Pearl Millet', 'Finger Millet'],
-    'Pulses': ['Chickpea', 'Pigeon Pea', 'Lentil', 'Mung Bean', 'Urad Bean', 'Cowpea'],
-    'Oilseeds': ['Groundnut', 'Soybean', 'Sunflower', 'Sesame', 'Mustard', 'Safflower'],
-    'Vegetables': ['Tomato', 'Onion', 'Potato', 'Brinjal', 'Cabbage', 'Cauliflower'],
-    'Fruits': ['Mango', 'Banana', 'Orange', 'Apple', 'Grape', 'Pomegranate'],
-    'Cash Crops': ['Cotton', 'Sugarcane', 'Tobacco', 'Jute', 'Tea', 'Coffee']
-  };
+  // Dynamic crop options from API
+  // Build crop options: Crop Names are categories, Crop Types are varieties under each category
+  const cropOptions = cropNames.reduce((acc, crop) => {
+    const category = crop.name || 'Other';
+    if (!acc[category]) {
+      acc[category] = [];
+    }
+    // Add crop types (varieties) for this crop where parentId matches
+    const varieties = cropTypes.filter(type => type.parentId === crop.id || type.cropNameId === crop.id);
+    if (varieties && varieties.length > 0) {
+      acc[category] = varieties.map(variety => variety.name);
+    } else {
+      // If no varieties found, add the crop name itself as an option
+      acc[category] = [crop.name];
+    }
+    return acc;
+  }, {});
+
+  // If no data from API, provide default crop categories
+  const defaultCropOptions = Object.keys(cropOptions).length === 0 ? {
+    'Cereals': ['Rice', 'Wheat', 'Maize', 'Jowar', 'Bajra', 'Ragi'],
+    'Pulses': ['Red gram', 'Green gram', 'Black gram', 'Bengal gram', 'Lentil'],
+    'Cash Crops': ['Cotton', 'Sugarcane', 'Tobacco', 'Jute'],
+    'Oilseeds': ['Groundnut', 'Sunflower', 'Soybean', 'Mustard', 'Sesame'],
+    'Vegetables': ['Tomato', 'Potato', 'Onion', 'Brinjal', 'Cabbage', 'Cauliflower'],
+    'Fruits': ['Mango', 'Banana', 'Grapes', 'Papaya', 'Citrus', 'Pomegranate'],
+    'Spices': ['Turmeric', 'Chilli', 'Coriander', 'Cumin', 'Ginger'],
+    'Plantation': ['Coconut', 'Arecanut', 'Coffee', 'Tea', 'Rubber']
+  } : cropOptions;
 
   const waterSourceOptions = [
     'Borewell',
@@ -119,6 +192,12 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
   ];
 
   const onSubmit = async (data) => {
+    // Check for age validation error before submitting
+    if (ageValidationError) {
+      alert('Please fix age validation error before submitting');
+      return;
+    }
+    
     try {
       console.log('Form submitted with data:', data);
       
@@ -234,24 +313,42 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
       <input
         className="input"
         placeholder="First Name"
-        {...register("firstName", { required: "First Name is required" })}
+        {...register("firstName", { 
+          required: "First Name is required",
+          pattern: { value: /^[A-Za-z\s]{2,26}$/, message: "Only letters (2-26) are allowed" }
+        })}
+        onFocus={() => setFocusedField('firstName')}
+        onBlur={() => setFocusedField('')}
       />
+      {focusedField === 'firstName' && !watch("firstName") && <p className="field-hint">Please enter first name</p>}
       {errors.firstName && <p className="error">{errors.firstName.message}</p>}
  
      <label className="label">Middle Name<span className="required">*</span></label>
       <input
         className="input"
         placeholder="Middle Name"
-        {...register("middleName", { required: "Middle Name is required" })}
+        {...register("middleName", { 
+          required: "Middle Name is required",
+          pattern: { value: /^[A-Za-z\s]{1,26}$/, message: "Only letters are allowed" }
+        })}
+        onFocus={() => setFocusedField('middleName')}
+        onBlur={() => setFocusedField('')}
       />
+      {focusedField === 'middleName' && !watch("middleName") && <p className="field-hint">Please enter middle name</p>}
       {errors.middleName && <p className="error">{errors.middleName.message}</p>}
  
       <label className="label">Last Name<span className="required">*</span></label>
       <input
         className="input"
         placeholder="Last Name"
-        {...register("lastName", { required: "Last Name is required" })}
+        {...register("lastName", { 
+          required: "Last Name is required",
+          pattern: { value: /^[A-Za-z\s]{2,26}$/, message: "Only letters (2-26) are allowed" }
+        })}
+        onFocus={() => setFocusedField('lastName')}
+        onBlur={() => setFocusedField('')}
       />
+      {focusedField === 'lastName' && !watch("lastName") && <p className="field-hint">Please enter last name</p>}
       {errors.lastName && <p className="error">{errors.lastName.message}</p>}
      </div>
  
@@ -261,35 +358,74 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
       <select
         className="input"
         {...register("gender", { required: "Gender is required" })}
+        onFocus={() => setFocusedField('gender')}
+        onBlur={() => setFocusedField('')}
       >
         <option value="">Select</option>
         <option value="Male">Male</option>
         <option value="Female">Female</option>
         <option value="Transgender">Transgender</option>
       </select>
+      {focusedField === 'gender' && !watch("gender") && <p className="field-hint">Please select gender</p>}
       {errors.gender && <p className="error">{errors.gender.message}</p>}
  
      <label className="label">Nationality<span className="required">*</span></label>
       <select
         className="input"
         {...register("nationality", { required: "Nationality is required" })}
+        onFocus={() => setFocusedField('nationality')}
+        onBlur={() => setFocusedField('')}
       >
         <option value="">Select</option>
         <option value="Indian">Indian</option>
       </select>
+      {focusedField === 'nationality' && !watch("nationality") && <p className="field-hint">Please select nationality</p>}
       {errors.nationality && <p className="error">{errors.nationality.message}</p>}
  
          <label>Date of Birth  <span className="required">*</span></label>
                 <input
                   type="date"
                   placeholder="YYYY-MM-DD"
-                  {...register("dateOfBirth")}
+                  {...register("dateOfBirth", {
+                    required: "Date of Birth is required",
+                    setValueAs: (v) => {
+                      if (typeof v === 'string' && /^\d{2}-\d{2}-\d{4}$/.test(v)) {
+                        const [dd, mm, yyyy] = v.split('-');
+                        return `${yyyy}-${mm}-${dd}`;
+                      }
+                      return v;
+                    },
+                    validate: (v) => {
+                      if (!v) return 'Date of Birth is required';
+                      const birthDate = new Date(v);
+                      if (isNaN(birthDate.getTime())) return 'Enter valid date of birth';
+                      const today = new Date();
+                      let age = today.getFullYear() - birthDate.getFullYear();
+                      const m = today.getMonth() - birthDate.getMonth();
+                      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
+                      return (age >= 18 && age <= 90) || 'Age must be between 18 and 90 years';
+                    }
+                  })}
+                  onFocus={() => setFocusedField('dateOfBirth')}
+                  onBlur={() => { setFocusedField(''); trigger('dateOfBirth'); }}
                 />
+                {focusedField === 'dateOfBirth' && !watch("dateOfBirth") && <p className="field-hint">Please enter date of birth</p>}
                 {errors.dateOfBirth?.message && <p className="reg-error">{errors.dateOfBirth.message}</p>}
+                {ageValidationError && <p className="reg-error">{ageValidationError}</p>}
  
          <label>
         Contact Number <span className="optional"></span>
-        <input type="tel" maxLength={10} {...register("contactNumber")} placeholder="10-digit number" />
+        <input type="tel" maxLength={10} {...register("contactNumber")} placeholder="10-digit number"
+          onChange={(e) => {
+            const v = e.target.value;
+            if (v && !/^\d{10}$/.test(v)) {
+              setError('contactNumber', { type: 'pattern', message: 'Enter a valid 10-digit number' });
+            } else {
+              clearErrors('contactNumber');
+            }
+          }}
+          onBlur={() => trigger('contactNumber')}
+        />
       </label>
       {errors.contactNumber?.message && <p className="error">{errors.contactNumber.message}</p>}
       
@@ -300,20 +436,30 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
           className="input"
           {...register("email", { 
             required: "Email is required",
-            pattern: {
-              value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-              message: "Please enter a valid email address"
-            }
+            pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: "Please enter a valid email address" }
           })} 
-          placeholder="Enter email address" 
+          placeholder="Enter email address"
+          onFocus={() => setFocusedField('email')}
+          onBlur={() => { setFocusedField(''); trigger('email'); }}
         />
       </label>
+      {focusedField === 'email' && !watch("email") && <p className="field-hint">Please enter email address</p>}
       {errors.email?.message && <p className="error">{errors.email.message}</p>}
       
       <label>
- 
+
         Father Name <span className="optional"></span>
-        <input type="text" {...register("fatherName")} placeholder="Enter father's name" />
+        <input type="text" {...register("fatherName")} placeholder="Enter father's name"
+          onChange={(e)=>{
+            const v = e.target.value;
+            if (v && !/^[A-Za-z\s]{2,40}$/.test(v)) {
+              setError('fatherName', { type: 'pattern', message: 'Only letters are allowed' });
+            } else {
+              clearErrors('fatherName');
+            }
+          }}
+          onBlur={() => trigger('fatherName')}
+        />
       </label>
       {errors.fatherName?.message && <p className="error">{errors.fatherName.message}</p>}
  
@@ -335,7 +481,17 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
  
       <label>
         Alternative Number <span className="optional"></span>
-        <input type="tel" maxLength={10} {...register("alternativeNumber")} placeholder="10-digit number" />
+        <input type="tel" maxLength={10} {...register("alternativeNumber")} placeholder="10-digit number"
+          onChange={(e)=>{
+            const v = e.target.value;
+            if (v && !/^\d{10}$/.test(v)) {
+              setError('alternativeNumber', { type: 'pattern', message: 'Must be 10 digits' });
+            } else {
+              clearErrors('alternativeNumber');
+            }
+          }}
+          onBlur={() => trigger('alternativeNumber')}
+        />
       </label>
       {errors.alternativeNumber?.message && <p className="error">{errors.alternativeNumber.message}</p>}
      
@@ -345,87 +501,70 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
  
  
       {currentStep === 1 && (
-  <div className="address-field">
-    {/* Country */}
-<label>
- 
-  Country <span className="required">*</span>
-</label>
-<input
- 
-  type="text"
- 
-  {...register("country", { required: "Country is required" })}
- 
-  placeholder="Enter your country"
- 
-/>
-{errors.country?.message && <p className="error">{errors.country.message}</p>}
- 
-{/* State */}
-<label>
- 
-  State <span className="required">*</span>
-</label>
-<input
- 
-  type="text"
- 
-  {...register("state", { required: "State is required" })}
- 
-  placeholder="Enter your state"
- 
-/>
-{errors.state?.message && <p className="error">{errors.state.message}</p>}
- 
- 
-   <label>
-  District <span className="required">*</span>
-</label>
-<input
-  type="text"
-  {...register("district", { required: "District is required" })}
-  placeholder="Enter your district"
-/>
-{errors.district?.message && <p className="error">{errors.district.message}</p>}
- 
-{/* Mandal */}
-<label>
-  Mandal <span className="required">*</span>
-</label>
-<input
-  type="text"
-  {...register("block", { required: "block is required" })}
-  placeholder="Enter your block"
-/>
-{errors.mandal?.message && <p className="error">{errors.mandal.message}</p>}
- 
-{/* Village */}
-<label>
-  Village <span className="required">*</span>
-</label>
-<input
-  type="text"
-  {...register("village", { required: "Village is required" })}
-  placeholder="Enter your village"
-/>
-{errors.village?.message && <p className="error">{errors.village.message}</p>}
- 
-    {/* Pincode */}
-    <label>Pincode <span className="required">*</span></label>
-    <input
-      type="text"
-      {...register("pincode", { required: "Pincode is required" })}
-      placeholder="e.g. 500001"
-    />
-    {errors.pincode?.message && <p className="error">{errors.pincode.message}</p>}
-  </div>
-)}
+        <div className="address-field">
+          <AddressForm
+            formData={{
+              country: watch('country') || '',
+              state: watch('state') || '',
+              district: watch('district') || '',
+              block: watch('block') || '',
+              village: watch('village') || '',
+              zipcode: watch('zipcode') || ''
+            }}
+            onFormDataChange={(data) => {
+              setValue('country', data.country);
+              setValue('state', data.state);
+              setValue('district', data.district);
+              setValue('block', data.block);
+              setValue('village', data.village);
+              setValue('zipcode', data.zipcode);
+              // Clear any existing errors
+              clearErrors(['country', 'state', 'district', 'block', 'village', 'zipcode']);
+              // If user starts filling fields, hide validation errors
+              if (data.country || data.state || data.district || data.block || data.village || data.zipcode) {
+                setShowValidationErrors(false);
+              }
+            }}
+            showTitle={false}
+            errors={showValidationErrors ? {
+              country: errors.country,
+              state: errors.state,
+              district: errors.district,
+              block: errors.block,
+              village: errors.village,
+              zipcode: errors.zipcode
+            } : {}}
+          />
+          
+          {/* Hidden inputs for form validation */}
+          <input type="hidden" {...register("country", { required: "Country is required" })} />
+          <input type="hidden" {...register("state", { required: "State is required" })} />
+          <input type="hidden" {...register("district", { required: "District is required" })} />
+          <input type="hidden" {...register("block", { required: "Block is required" })} />
+          <input type="hidden" {...register("village", { required: "Village is required" })} />
+          <input type="hidden" {...register("zipcode", { required: "Zipcode is required",
+            pattern: { value: /^\d{5,6}$/, message: 'Enter valid 5-6 digit zipcode' }
+          })} />
+          
+          {/* Error messages now shown inline per field in AddressForm */}
+        </div>
+      )}
  
  
 {currentStep === 2 && (
                 <>
               <div className="profes-field">
+                <label>Education <span className="optional"></span></label>
+                <select {...register("education", { required: 'Education is required' })} className="input-large">
+                  <option value="">Select</option>
+                  {educationTypes.map((edu) => (
+                    <option key={edu} value={edu}>
+                      {edu}
+                    </option>
+                  ))}
+                 </select>
+                <p>{errors.education?.message}</p>
+
                 <label>Experience <span className="optional"></span></label>
                 <input 
                   {...register("experience")} 
@@ -433,17 +572,6 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
                   className="input-large"
                 />
                 <p>{errors.experience?.message}</p>
-
-                <label>Education <span className="optional"></span></label>
-                <select {...register("education")} className="input-large">
-                  <option value="">Select</option>
-                  <option value="Illiterate">Illiterate</option>
-                  <option value="Primary Schooling">Primary Schooling</option>
-                  <option value="High School">High School</option>
-                  <option value="Intermediate">Intermediate</option>
-                  <option value="Degree">Degree</option>
-                 </select>
-                <p>{errors.education?.message}</p>
               </div>
               </>
             )}
@@ -512,7 +640,7 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
               className="input-large"
             >
               <option value="">Select</option>
-              {Object.keys(cropOptions).map((cat) => (
+              {Object.keys(defaultCropOptions).map((cat) => (
                 <option key={cat} value={cat}>{cat}</option>
               ))}
             </select>
@@ -522,7 +650,7 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
               <label>Select Crop Name <span className="optional"></span></label>
               <select {...register("currentCrop")} defaultValue="" className="input-large">
                 <option value="">Select</option>
-                {cropOptions[cropCategoryStep3].map((crop) => (
+                {defaultCropOptions[cropCategoryStep3]?.map((crop) => (
                   <option key={crop} value={crop}>{crop}</option>
                 ))}
               </select>
@@ -600,37 +728,23 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
                className="input-large"
                >
               <option value="">Select</option>
-              {Object.keys(cropOptions).map((cat) => (
+              {Object.keys(defaultCropOptions).map((cat) => (
               <option key={cat} value={cat}>{cat}</option>
                 ))}
               </select>
  
-               {cropCategoryStep4 && (
+              {cropCategoryStep4 && (
               <>
                 <label>Select Crop Name <span className="optional"></span></label>
                 <select {...register("cropType")} defaultValue="" className="input-large">
                <option value="">Select</option>
-                {cropOptions[cropCategoryStep4].map((crop) => (
+                {defaultCropOptions[cropCategoryStep4]?.map((crop) => (
                   <option key={crop} value={crop}>{crop}</option>
                 ))}
                </select>
               </>
                )}
                {errors.cropType?.message && <p className="error">{errors.cropType.message}</p>}
- 
- 
-                <label>Soil Test <span className="optional"></span></label>
-                <select
-                  {...register("proposedSoilTest")}
-                  onChange={e => setValue("proposedSoilTest", e.target.value === "true")}
-                  value={typeof watch("proposedSoilTest") === "boolean" ? String(watch("proposedSoilTest")) : ""}
-                  className="input-large"
-                >
-                  <option value="">Select</option>
-                  <option value="true">Yes</option>
-                  <option value="false">No</option>
-                </select>
-                <p>{errors.proposedSoilTest?.message}</p>
                 </div>
  
                 <div className="proposedform-columnright">
@@ -654,6 +768,19 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
                   placeholder="Enter net income per year"
                 />
                 {errors.netIncome?.message && <p className="error">{errors.netIncome.message}</p>}
+
+                <label>Soil Test <span className="optional"></span></label>
+                <select
+                  {...register("proposedSoilTest")}
+                  onChange={e => setValue("proposedSoilTest", e.target.value === "true")}
+                  value={typeof watch("proposedSoilTest") === "boolean" ? String(watch("proposedSoilTest")) : ""}
+                  className="input-large"
+                >
+                  <option value="">Select</option>
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+                <p>{errors.proposedSoilTest?.message}</p>
  
                 <label>Soil Test Certificate <span className="optional"></span></label>
                  <input 
@@ -864,22 +991,29 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
     <button
       type="button"
       onClick={async () => {
+        // Trigger validation for all fields in current step
         const isValid = await trigger();
-        if (isValid) setCurrentStep(currentStep + 1);
+        if (isValid && !ageValidationError) {
+          setCurrentStep(currentStep + 1);
+        }
       }}
     >
       Next
     </button>
   ) : currentStep === totalSteps - 1 ? (
     <>
-      <button type="button" onClick={() => setCurrentStep(currentStep - 1)}>
+      <button type="button" onClick={() => {
+        setShowValidationErrors(false);
+        setCurrentStep(currentStep - 1);
+      }}>
         Previous
       </button>
       <button
         type="button"
         onClick={async () => {
+          setShowValidationErrors(true);
           const isValid = await trigger();
-          if (isValid) {
+          if (isValid && !ageValidationError) {
             await handleSubmit(onSubmit)();
           }
         }}
@@ -889,14 +1023,28 @@ const FarmerRegistrationForm = ({ isInDashboard = false, editData = null, onClos
     </>
   ) : (
     <>
-      <button type="button" onClick={() => setCurrentStep(currentStep - 1)}>
+      <button type="button" onClick={() => {
+        setShowValidationErrors(false);
+        setCurrentStep(currentStep - 1);
+      }}>
         Previous
       </button>
       <button
         type="button"
         onClick={async () => {
-          const isValid = await trigger();
-          if (isValid) setCurrentStep(currentStep + 1);
+          // For address step (step 1), validate address fields specifically
+          if (currentStep === 1) {
+            const addressFields = ['country', 'state', 'district', 'block', 'village', 'zipcode'];
+            const isValid = await trigger(addressFields);
+            if (isValid && !ageValidationError) {
+              setCurrentStep(currentStep + 1);
+            }
+          } else {
+            const isValid = await trigger();
+            if (isValid && !ageValidationError) {
+              setCurrentStep(currentStep + 1);
+            }
+          }
         }}
       >
         Next

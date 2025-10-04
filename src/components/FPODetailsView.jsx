@@ -24,8 +24,8 @@ const FPODetailsView = ({ fpo, onClose }) => {
             <p className="fpo-subtitle">{fpo.fpoId}</p>
           </div>
           <div className="header-right">
-            <button className="back-btn" onClick={onClose} title="Back to FPO list">
-              ← Back to FPO
+            <button className="close-btn" onClick={onClose}>
+              <i className="fas fa-times"></i>
             </button>
           </div>
         </div>

@@ -1,2 +1,49 @@
-/* Legacy shim for EmployeeRegistration.css */
+/* Employee Registration Page Styles */
 
+.employee-wrapper {
+  min-height: 100vh;
+  background: #f8fafc;
+  padding: 0;
+  margin: 0;
+}
+
+.employee-wrapper.dashboard-mode {
+  min-height: auto;
+  background: transparent;
+  padding: 0;
+  max-height: 70vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.form-full {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Ensure full width in dashboard mode */
+.employee-wrapper.dashboard-mode .form-full {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.employee-wrapper.dashboard-mode .employee-form {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+/* Import component styles */
+@import './components/EmployeeRegistrationForm.css';

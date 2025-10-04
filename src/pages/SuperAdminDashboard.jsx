@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import IdCardContentViewer from '../components/IdCardContentViewer';
 import { idCardAPI } from '../api/apiService';
 import { useAuth } from '../contexts/AuthContext';
-import { farmersAPI, employeesAPI, superAdminAPI, adminAPI, fpoAPI } from '../api/apiService';
+import { farmersAPI, employeesAPI, superAdminAPI, adminAPI, fpoAPI, configAPI } from '../api/apiService';
 import DataTable from '../components/DataTable';
 
 // import RegistrationApprovalModal from '../components/RegistrationApprovalModal';
@@ -17,6 +17,7 @@ import ViewEditEmployeeDetails from '../components/ViewEditEmployeeDetails';
 import EmployeeRegistrationForm from '../components/EmployeeRegistrationForm';
 import KYCDocumentUpload from '../components/KYCDocumentUpload';
 import DeleteModal from '../components/DeleteModal';
+import DeleteConfirmationInline from '../components/DeleteConfirmationInline';
 import BulkOperations from '../components/BulkOperations';
 import FPOCreationForm from '../components/FPOCreationForm';
 import FPOEditModal from '../components/FPOEditModal';
@@ -40,6 +41,9 @@ import FPOProductsView from '../components/FPOProductsView';
 import FPOUsersModal from '../components/FPOUsersModal';
 import FPOUsersView from '../components/FPOUsersView';
 import FPODashboard from '../pages/FPODashboard';
+import ConfigurationDashboard from '../components/ConfigurationDashboard';
+import PersonalizationTab from '../components/config/PersonalizationTab';
+import SettingsMasterList from '../components/SettingsMasterList';
 import '../styles/Dashboard.css';
 
 const SuperAdminDashboard = () => {
@@ -72,6 +76,10 @@ const SuperAdminDashboard = () => {
   const [fpos, setFpos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [codeFormats, setCodeFormats] = useState([]);
+  // Dynamic location filters
+  const [availableStates, setAvailableStates] = useState([]);
+  const [availableDistricts, setAvailableDistricts] = useState([]);
   
   // State for unique IDs (persisted to localStorage to avoid flicker)
   const [farmerUniqueIds, setFarmerUniqueIds] = useState(() => {
@@ -103,6 +111,20 @@ const SuperAdminDashboard = () => {
     });
   };
 
+  // Load states and districts for filters
+  useEffect(() => {
+    (async () => {
+      try {
+        const data = await adminAPI.getLocations();
+        setAvailableStates(Array.isArray(data?.states) ? data.states : []);
+        setAvailableDistricts(Array.isArray(data?.districts) ? data.districts : []);
+      } catch (e) {
+        setAvailableStates([]);
+        setAvailableDistricts([]);
+      }
+    })();
+  }, []);
+
   // Helper: robustly compute a display ID for employees
   const getEmployeeDisplayId = (row) => {
     const candidates = [
@@ -119,8 +141,9 @@ const SuperAdminDashboard = () => {
     ];
     const firstNonEmpty = candidates.find(v => v !== undefined && v !== null && String(v).trim() !== '');
     if (firstNonEmpty) return String(firstNonEmpty);
-    const fallbackNumeric = row?.id ? String(row.id).padStart(6, '0') : '000000';
-    return `EMP${fallbackNumeric}`;
+    // Dynamic fallback using configured EMPLOYEE format
+    const fallbackNumeric = row?.id ? String(row.id).padStart(5, '0') : '00000';
+    return getConfiguredEmployeePrefix() + '-' + fallbackNumeric;
   };
 
   // Helper: robustly compute a display ID for farmers
@@ -139,8 +162,34 @@ const SuperAdminDashboard = () => {
     ];
     const firstNonEmpty = candidates.find(v => v !== undefined && v !== null && String(v).trim() !== '');
     if (firstNonEmpty) return String(firstNonEmpty);
-    const fallbackNumeric = row?.id ? String(row.id).padStart(6, '0') : '000000';
-    return `FAM${fallbackNumeric}`;
+    
+    // Dynamic fallback using configured format
+    const fallbackNumeric = row?.id ? String(row.id).padStart(5, '0') : '00000';
+    return getConfiguredFarmerPrefix() + '-' + fallbackNumeric;
+  };
+
+  // Get configured farmer prefix from state or default
+  const getConfiguredFarmerPrefix = () => {
+    // Try to get from codeFormats state if available
+    if (codeFormats && codeFormats.length > 0) {
+      const farmerFormat = codeFormats.find(f => f.codeType === 'FARMER' && f.isActive);
+      if (farmerFormat && farmerFormat.prefix) {
+        return farmerFormat.prefix;
+      }
+    }
+    // Fallback to a generic format if not available
+    return 'FARMER';
+  };
+
+  // Get configured employee prefix from state or default
+  const getConfiguredEmployeePrefix = () => {
+    if (codeFormats && codeFormats.length > 0) {
+      const employeeFormat = codeFormats.find(f => f.codeType === 'EMPLOYEE' && f.isActive);
+      if (employeeFormat && employeeFormat.prefix) {
+        return employeeFormat.prefix;
+      }
+    }
+    return 'EMP';
   };
 
   // Greeting function based on time of day
@@ -189,14 +238,15 @@ const SuperAdminDashboard = () => {
         try {
           const idCards = await idCardAPI.getIdCardsByHolder(employee.id.toString());
           if (idCards && idCards.length > 0) {
-            // Prefer EMPLOYEE cards only and matching holder
+            // Strictly filter: only EMPLOYEE cards for this employee
             const employeeCards = idCards.filter(card => (
-              (card.cardType === 'EMPLOYEE' || (card.cardId || '').startsWith('EMP')) &&
-              (String(card.holderId) === String(employee.id))
+              String(card.holderId) === String(employee.id) &&
+              (card.cardType === 'EMPLOYEE' || /(^|-)EMP(LOYEE)?(-|$)/i.test(card.cardId || ''))
             ));
-            const byPreference = employeeCards.length > 0 ? employeeCards : idCards;
-            const activeCard = byPreference.find(card => card.status === 'ACTIVE') || byPreference[0];
-            employeeIds[employee.id] = activeCard.cardId;
+            if (employeeCards.length > 0) {
+              const activeCard = employeeCards.find(card => card.status === 'ACTIVE') || employeeCards[0];
+              employeeIds[employee.id] = activeCard.cardId;
+            }
           }
         } catch (error) {
           console.warn(`Could not fetch ID card for employee ${employee.id}:`, error);
@@ -529,7 +579,22 @@ const SuperAdminDashboard = () => {
       setEmployees(finalEmployeesData);
       setRegistrations(finalRegistrationsData);
       const fpoList = Array.isArray(fposData) ? fposData : (fposData?.content || fposData?.items || fposData?.data || []);
-      setFpos(fpoList || []);
+      // Hide deactivated/INACTIVE FPOs from the Super Admin list
+      const visibleFpos = (fpoList || []).filter(f => {
+        const s = (f.status || '').toString().toUpperCase();
+        return s !== 'INACTIVE' && s !== 'DEACTIVATED' && s !== 'DISABLED';
+      });
+      setFpos(visibleFpos);
+
+      // Load code formats for dynamic prefix
+      try {
+        const codeFormatsData = await configAPI.getAllCodeFormats();
+        setCodeFormats(codeFormatsData || []);
+        console.log('📊 Code formats loaded:', codeFormatsData?.length || 0, 'formats');
+      } catch (codeFormatError) {
+        console.error('❌ Failed to load code formats:', codeFormatError);
+        setCodeFormats([]);
+      }
       
       console.log('Fetched data:', { farmersData, employeesData, registrationsData });
       console.log('Final employees data:', finalEmployeesData);
@@ -564,30 +629,25 @@ const SuperAdminDashboard = () => {
       const matchesDistrict = !filters.district || farmer.district === filters.district;
       const matchesKycStatus = !filters.kycStatus || farmer.kycStatus === filters.kycStatus;
       
-      // Debug employee filter
-      if (filters.employeeFilter) {
-        console.log('🔍 Employee filter active:', filters.employeeFilter);
-        console.log('🔍 Farmer assignedEmployee field:', farmer.assignedEmployee);
-        console.log('🔍 Available farmer fields:', Object.keys(farmer));
-      }
+      // Assignment status filter
+      const isAssigned = farmer.assignedEmployee && String(farmer.assignedEmployee).trim() !== '' && String(farmer.assignedEmployee).toLowerCase() !== 'not assigned';
+      const matchesAssignmentStatus = !filters.assignmentStatus ||
+        (filters.assignmentStatus === 'ASSIGNED' && isAssigned) ||
+        (filters.assignmentStatus === 'UNASSIGNED' && !isAssigned);
+
+      // Assigned employee filter: prefer id, fallback to name contains
+      const empFilter = (filters.employeeFilter || '').toString().trim();
+      const assignedId = farmer.assignedEmployeeId !== undefined && farmer.assignedEmployeeId !== null
+        ? String(farmer.assignedEmployeeId)
+        : '';
+      const assigned = String(farmer.assignedEmployee || '').trim();
+      const matchesEmployee = !empFilter ||
+        (assignedId && assignedId === empFilter) ||
+        assigned === empFilter ||
+        assigned.toLowerCase().includes(empFilter.toLowerCase()) ||
+        empFilter.toLowerCase().includes(assigned.toLowerCase());
       
-      // More robust employee filter matching
-      const matchesEmployee = !filters.employeeFilter || 
-        (farmer.assignedEmployee && 
-         (farmer.assignedEmployee === filters.employeeFilter || 
-          farmer.assignedEmployee.toLowerCase().includes(filters.employeeFilter.toLowerCase()) ||
-          filters.employeeFilter.toLowerCase().includes(farmer.assignedEmployee.toLowerCase())
-         ));
-      
-      // Debug: Log all farmers and their assigned employees when filter is active
-      if (filters.employeeFilter) {
-        console.log('🔍 All farmers and their assigned employees:');
-        (farmers || []).forEach((f, index) => {
-          console.log(`  Farmer ${index + 1}: ${f.name} -> Assigned to: "${f.assignedEmployee}"`);
-        });
-      }
-      
-      return matchesState && matchesDistrict && matchesKycStatus && matchesEmployee;
+      return matchesState && matchesDistrict && matchesKycStatus && matchesAssignmentStatus && matchesEmployee;
     });
   };
 
@@ -902,6 +962,16 @@ const SuperAdminDashboard = () => {
       console.log('✅ Manual refresh - farmers data:', refreshedFarmers);
       console.log('🔍 Manual refresh - first farmer assignedEmployee:', refreshedFarmers[0]?.assignedEmployee);
       setFarmers(refreshedFarmers);
+      
+      // Also refresh code formats
+      try {
+        const codeFormatsData = await configAPI.getAllCodeFormats();
+        setCodeFormats(codeFormatsData || []);
+        console.log('📊 Code formats refreshed:', codeFormatsData?.length || 0, 'formats');
+      } catch (codeFormatError) {
+        console.error('❌ Failed to refresh code formats:', codeFormatError);
+      }
+      
       alert('Data refreshed successfully!');
     } catch (error) {
       console.error('❌ Manual refresh failed:', error);
@@ -1181,61 +1251,41 @@ const SuperAdminDashboard = () => {
       } else if (type === 'fpo') {
         console.log(`🔄 Deleting FPO with ID: ${item.id}`);
         console.log(`🔄 FPO data:`, item);
-        
-        // Try multiple delete strategies for FPO
-        let deleteSuccessful = false;
-        
+
+        let hardDeleted = false;
         try {
-          // Strategy 1: Try fpoAPI.deleteFPO
-          console.log(`🔄 Strategy 1: Calling fpoAPI.deleteFPO(${item.id})`);
+          console.log(`🔄 Calling fpoAPI.deleteFPO(${item.id})`);
           await fpoAPI.deleteFPO(item.id);
-          deleteSuccessful = true;
-          console.log(`✅ Strategy 1 successful: FPO ${item.id} deleted`);
+          hardDeleted = true;
         } catch (fpoDeleteError) {
-          console.error(`❌ Strategy 1 failed:`, fpoDeleteError);
-          
+          console.error('❌ fpoAPI.deleteFPO failed:', fpoDeleteError);
           try {
-            // Strategy 2: Try superAdminAPI.deleteFPO (if exists)
-            console.log(`🔄 Strategy 2: Trying superAdminAPI.deleteFPO(${item.id})`);
             if (superAdminAPI.deleteFPO) {
+              console.log(`🔄 Falling back to superAdminAPI.deleteFPO(${item.id})`);
               await superAdminAPI.deleteFPO(item.id);
-              deleteSuccessful = true;
-              console.log(`✅ Strategy 2 successful: FPO ${item.id} deleted`);
+              hardDeleted = true;
             } else {
-              throw new Error('superAdminAPI.deleteFPO not available');
+              throw fpoDeleteError;
             }
-          } catch (superAdminDeleteError) {
-            console.error(`❌ Strategy 2 failed:`, superAdminDeleteError);
-            
-            // Strategy 3: Try deactivation instead of deletion
+          } catch (altErr) {
+            console.error('❌ superAdminAPI.deleteFPO also failed:', altErr);
+            // Final fallback: deactivate but treat as removal in UI
+            console.log('🔄 Final fallback: deactivating FPO and removing from UI');
             try {
-              console.log(`🔄 Strategy 3: Trying to deactivate FPO ${item.id} instead of deleting`);
               await fpoAPI.deactivateFPO(item.id);
-              deleteSuccessful = true;
-              console.log(`✅ Strategy 3 successful: FPO ${item.id} deactivated`);
-              // Update the FPO status in the list instead of removing it
-              setFpos(prev => prev.map(f => 
-                f.id === item.id ? { ...f, status: 'INACTIVE' } : f
-              ));
-            } catch (deactivateError) {
-              console.error(`❌ Strategy 3 failed:`, deactivateError);
-              throw new Error(`All delete strategies failed. Last error: ${deactivateError.message}`);
+            } catch (deactErr) {
+              console.error('❌ Deactivate also failed:', deactErr);
+              throw fpoDeleteError; // bubble original error
             }
           }
         }
-        
-        if (deleteSuccessful && type === 'fpo') {
-          // Only remove from list if actual deletion was successful (not deactivation)
-          if (item.status !== 'INACTIVE') {
-            setFpos(prev => prev.filter(f => f.id !== item.id));
-          }
-        }
+
+        // Remove from local state regardless of hard delete or fallback deactivation
+        setFpos(prev => prev.filter(f => f.id !== item.id));
+        console.log(`✅ FPO ${item.id} removed from list (${hardDeleted ? 'hard delete' : 'deactivated fallback'})`);
+
+        alert('fpo deleted successfully!');
       }
-      
-      const successMessage = type === 'fpo' && item.status === 'INACTIVE' 
-        ? `${type} deactivated successfully!` 
-        : `${type} deleted successfully!`;
-      alert(successMessage);
       
     } catch (error) {
       console.error('❌ Error deleting item:', error);
@@ -1437,12 +1487,21 @@ const SuperAdminDashboard = () => {
           </div>
 
           <div 
+            className={`nav-item ${activeTab === 'configurations' ? 'active' : ''}`}
+            onClick={() => setActiveTab('configurations')}
+          >
+            <i className="fas fa-cogs"></i>
+            <span>Configurations</span>
+          </div>
+
+          <div 
             className={`nav-item ${activeTab === 'settings' ? 'active' : ''}`}
             onClick={() => setActiveTab('settings')}
           >
             <i className="fas fa-cog"></i>
             <span>Settings</span>
           </div>
+
 
           <div 
             className={`nav-item ${activeTab === 'my-account' ? 'active' : ''}`}
@@ -1648,12 +1707,46 @@ const SuperAdminDashboard = () => {
                    </div>
                 </div>
               </div>
+              {/* Delete handled by global modal below for consistent overlay positioning */}
             </>
           )}
 
           {activeTab === 'registration' && (
             <div className="superadmin-overview-section">
-              {!showDeleteModal ? (
+              {showDeleteModal ? (
+                <div className="dashboard-main-content">
+                  <div className="superadmin-overview-header">
+                    <div className="header-left">
+                      <h2 className="superadmin-overview-title">Confirm Delete</h2>
+                      <p className="overview-description" style={{ color: '#dc2626', fontWeight: '600' }}>
+                        ⚠️ Are you sure you want to delete this {itemToDelete?.type}? This action cannot be undone.
+                      </p>
+                    </div>
+                    <div className="header-right">
+                      <button 
+                        className="action-btn secondary"
+                        onClick={() => {
+                          setShowDeleteModal(false);
+                          setItemToDelete(null);
+                        }}
+                      >
+                        <i className="fas fa-arrow-left"></i>
+                        Back to List
+                      </button>
+                    </div>
+                  </div>
+
+                  <DeleteConfirmationInline
+                    item={itemToDelete?.item}
+                    type={itemToDelete?.type}
+                    onCancel={() => {
+                      setShowDeleteModal(false);
+                      setItemToDelete(null);
+                    }}
+                    onConfirm={confirmDelete}
+                  />
+                </div>
+              ) : (
                 <>
                   <div className="superadmin-overview-header">
                     <div className="header-left">
@@ -1796,14 +1889,6 @@ const SuperAdminDashboard = () => {
                     />
                   )}
                 </>
-              ) : (
-                <DeleteModal
-                  item={itemToDelete?.item}
-                  type={itemToDelete?.type}
-                  onClose={() => setShowDeleteModal(false)}
-                  onConfirm={confirmDelete}
-                  inlineMode={true}
-                />
               )}
             </div>
           )}
@@ -1818,7 +1903,100 @@ const SuperAdminDashboard = () => {
                     setCurrentCardId(null);
                   }}
                 />
-              ) : !viewingFarmer && !showAssignmentInline && !showDeleteModal ? (
+              ) : showDeleteModal ? (
+                <div className="dashboard-main-content">
+                  <div className="superadmin-overview-header">
+                    <div className="header-left">
+                      <h2 className="superadmin-overview-title">Confirm Delete</h2>
+                      <p className="overview-description" style={{ color: '#dc2626', fontWeight: '600' }}>
+                        ⚠️ Are you sure you want to delete this {itemToDelete?.type}? This action cannot be undone.
+                      </p>
+                    </div>
+                    <div className="header-right">
+                      <button 
+                        className="action-btn secondary"
+                        onClick={() => {
+                          setShowDeleteModal(false);
+                          setItemToDelete(null);
+                        }}
+                      >
+                        <i className="fas fa-arrow-left"></i>
+                        Back to Farmers List
+                      </button>
+                    </div>
+                  </div>
+
+                  <DeleteConfirmationInline
+                    item={itemToDelete?.item}
+                    type={itemToDelete?.type}
+                    onCancel={() => {
+                      setShowDeleteModal(false);
+                      setItemToDelete(null);
+                    }}
+                    onConfirm={confirmDelete}
+                  />
+                </div>
+              ) : showFarmerForm ? (
+                <>
+                  <div className="superadmin-overview-header" style={{ marginBottom: '24px' }}>
+                    <div className="header-left">
+                      <h2 className="superadmin-overview-title">{editingFarmer ? 'Edit Farmer' : 'Add New Farmer'}</h2>
+                      <p className="overview-description">
+                        {editingFarmer ? 'Update farmer information below.' : 'Register a new farmer in the system.'}
+                      </p>
+                    </div>
+                    <div className="header-right">
+                      <button 
+                        className="action-btn secondary"
+                        onClick={() => {
+                          setShowFarmerForm(false);
+                          setEditingFarmer(null);
+                        }}
+                      >
+                        <i className="fas fa-arrow-left"></i>
+                        Back to Farmers List
+                      </button>
+                    </div>
+                  </div>
+
+                  <div style={{
+                    background: 'white',
+                    borderRadius: '12px',
+                    padding: '24px',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                    maxWidth: '100%'
+                  }}>
+                    <FarmerRegistrationForm 
+                      isInDashboard={true}
+                      editData={editingFarmer}
+                      onClose={() => {
+                        setShowFarmerForm(false);
+                        setEditingFarmer(null);
+                      }}
+                      onSubmit={async (farmerData) => {
+                        try {
+                          if (editingFarmer) {
+                            const updatedFarmer = await farmersAPI.updateFarmer(editingFarmer.id, farmerData);
+                            setFarmers(prev => prev.map(farmer => 
+                              farmer.id === editingFarmer.id ? updatedFarmer : farmer
+                            ));
+                            alert('Farmer updated successfully!');
+                          } else {
+                            const newFarmer = await farmersAPI.createFarmer(farmerData);
+                            setFarmers(prev => [...prev, newFarmer]);
+                            alert('Farmer created successfully!');
+                          }
+                          setShowFarmerForm(false);
+                          setEditingFarmer(null);
+                        } catch (error) {
+                          console.error('Error saving farmer:', error);
+                          alert('Failed to save farmer. Please try again.');
+                        }
+                      }}
+                    />
+                  </div>
+                </>
+              ) : !viewingFarmer && !showAssignmentInline ? (
                 <div className="superadmin-overview-section">
                   <div className="superadmin-overview-header">
                     <div className="header-left">
@@ -1986,13 +2164,9 @@ const SuperAdminDashboard = () => {
                         className="filter-select"
                       >
                         <option value="">All States</option>
-                        <option value="Telangana">Telangana</option>
-                        <option value="Andhrapradesh">Andhrapradesh</option>
-                        <option value="Maharashtra">Maharashtra</option>
-                        <option value="Gujarat">Gujarat</option>
-                        <option value="Punjab">Punjab</option>
-                        <option value="Uttar Pradesh">Uttar Pradesh</option>
-                        <option value="Tamil Nadu">Tamil Nadu</option>
+                        {availableStates.map((s) => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
                       </select>
                     </div>
                     
@@ -2004,17 +2178,9 @@ const SuperAdminDashboard = () => {
                         className="filter-select"
                       >
                         <option value="">All Districts</option>
-                        <option value="Karimnagar">Karimnagar</option>
-                        <option value="rangareddy">Rangareddy</option>
-                        <option value="kadapa">Kadapa</option>
-                        <option value="Kadapa">Kadapa</option>
-                        <option value="kadpaa">Kadpaa</option>
-                        <option value="Kuppam">Kuppam</option>
-                        <option value="Pune">Pune</option>
-                        <option value="Ahmedabad">Ahmedabad</option>
-                        <option value="Amritsar">Amritsar</option>
-                        <option value="Lucknow">Lucknow</option>
-                        <option value="Chennai">Chennai</option>
+                        {availableDistricts.map((d) => (
+                          <option key={d} value={d}>{d}</option>
+                        ))}
                       </select>
                     </div>
                     
@@ -2085,7 +2251,6 @@ const SuperAdminDashboard = () => {
                     </div>
                   </div>
 
-                  {!showFarmerForm ? (
                     <div className="table-scroll-wrapper">
                       <DataTable
                         data={getFilteredFarmers()}
@@ -2197,49 +2362,6 @@ const SuperAdminDashboard = () => {
                         ]}
                       />
                     </div>
-                  ) : (
-                    <div className="employee-registration-section">
-                      <div className="overview-header">
-                        <h2 className="overview-title">Add New Farmer</h2>
-                        <p className="overview-description">
-                          Register a new farmer in the system.
-                        </p>
-                        <div className="overview-actions">
-                          <button 
-                            className="action-btn secondary" 
-                            onClick={() => setShowFarmerForm(false)}
-                          >
-                            <i className="fas fa-arrow-left"></i>
-                            Back to Farmers
-                          </button>
-                        </div>
-                      </div>
-                      <FarmerRegistrationForm 
-                        isInDashboard={true}
-                        onClose={() => setShowFarmerForm(false)}
-                        onSubmit={async (farmerData) => {
-                          try {
-                            if (editingFarmer) {
-                              const updatedFarmer = await farmersAPI.updateFarmer(editingFarmer.id, farmerData);
-                              setFarmers(prev => prev.map(farmer => 
-                                farmer.id === editingFarmer.id ? updatedFarmer : farmer
-                              ));
-                              alert('Farmer updated successfully!');
-                            } else {
-                              const newFarmer = await farmersAPI.createFarmer(farmerData);
-                              setFarmers(prev => [...prev, newFarmer]);
-                              alert('Farmer created successfully!');
-                            }
-                            setShowFarmerForm(false);
-                            setEditingFarmer(null);
-                          } catch (error) {
-                            console.error('Error saving farmer:', error);
-                            alert('Failed to save farmer. Please try again.');
-                          }
-                        }}
-                      />
-                    </div>
-                  )}
                 </div>
               ) : null}
 
@@ -2255,15 +2377,7 @@ const SuperAdminDashboard = () => {
                  />
                )}
 
-              {showDeleteModal && activeTab === 'farmers' && (
-                <DeleteModal
-                  item={itemToDelete?.item}
-                  type={itemToDelete?.type}
-                  onClose={() => setShowDeleteModal(false)}
-                  onConfirm={confirmDelete}
-                  inlineMode={true}
-                />
-              )}
+              {/* Delete modal is rendered globally at the bottom */}
 
               {viewingFarmer && (
                 <ViewFarmer 
@@ -2295,7 +2409,40 @@ const SuperAdminDashboard = () => {
                     setCurrentCardId(null);
                   }}
                 />
-              ) : !showEmployeeRegistration && !showDeleteModal ? (
+              ) : showDeleteModal ? (
+                <div className="dashboard-main-content">
+                  <div className="superadmin-overview-header">
+                    <div className="header-left">
+                      <h2 className="superadmin-overview-title">Confirm Delete</h2>
+                      <p className="overview-description" style={{ color: '#dc2626', fontWeight: '600' }}>
+                        ⚠️ Are you sure you want to delete this {itemToDelete?.type}? This action cannot be undone.
+                      </p>
+                    </div>
+                    <div className="header-right">
+                      <button 
+                        className="action-btn secondary"
+                        onClick={() => {
+                          setShowDeleteModal(false);
+                          setItemToDelete(null);
+                        }}
+                      >
+                        <i className="fas fa-arrow-left"></i>
+                        Back to Employees List
+                      </button>
+                    </div>
+                  </div>
+
+                  <DeleteConfirmationInline
+                    item={itemToDelete?.item}
+                    type={itemToDelete?.type}
+                    onCancel={() => {
+                      setShowDeleteModal(false);
+                      setItemToDelete(null);
+                    }}
+                    onConfirm={confirmDelete}
+                  />
+                </div>
+              ) : !showEmployeeRegistration ? (
                 <>
                   {!viewingEmployee ? (
                     <>
@@ -2484,19 +2631,26 @@ const SuperAdminDashboard = () => {
                                   console.log('📋 Fetched ID cards list:', list);
                                   
                                   if (Array.isArray(list) && list.length > 0) {
-                                    const activeCard = list.find(card => card.status === 'ACTIVE') || list[0];
-                                    console.log('✅ Using existing ID card:', activeCard.cardId);
-                                    setCurrentCardId(activeCard.cardId);
-                                    setShowIdCardContent(true);
-                                    return;
+                                    // Only consider EMPLOYEE cards that belong to this employee
+                                    const employeeCards = list.filter(card => (
+                                      String(card.holderId) === String(employee.id) &&
+                                      (card.cardType === 'EMPLOYEE' || /(^|-)EMP(LOYEE)?(-|$)/i.test(card.cardId || ''))
+                                    ));
+                                    const activeCard = employeeCards.find(card => card.status === 'ACTIVE') || employeeCards[0];
+                                    if (activeCard && (activeCard.cardType === 'EMPLOYEE' || /(^|-)EMP(LOYEE)?(-|$)/i.test(activeCard.cardId || ''))) {
+                                      console.log('✅ Using existing EMPLOYEE ID card:', activeCard.cardId);
+                                      setCurrentCardId(activeCard.cardId);
+                                      setShowIdCardContent(true);
+                                      return;
+                                    }
                                   }
                                   
-                                  console.log('🔄 No existing cards found, generating new one...');
+                                  console.log('🔄 No existing EMPLOYEE cards found, generating new one...');
                                   const gen = await idCardAPI.generateEmployeeIdCard(employee.id);
                                   console.log('🔄 Generated ID card response:', gen);
                                   
                                   if (gen && gen.cardId) {
-                                    console.log('✅ Successfully generated ID card:', gen.cardId);
+                                    console.log('✅ Successfully generated EMPLOYEE ID card:', gen.cardId);
                                     setCurrentCardId(gen.cardId);
                                     setShowIdCardContent(true);
                                   } else {
@@ -2528,56 +2682,35 @@ const SuperAdminDashboard = () => {
                   )}
                 </>
               ) : showEmployeeRegistration ? (
-                <div className="employee-registration-section">
-                  <div className="overview-header">
-                    <h2 className="overview-title">Add New Employee</h2>
+                <>
+                  <div className="superadmin-overview-header" style={{ marginBottom: '24px' }}>
+                    <div className="header-left">
+                      <h2 className="superadmin-overview-title">Add New Employee</h2>
                     <p className="overview-description">
                       Register a new employee in the system.
                     </p>
-                    <div className="overview-actions">
+                    </div>
+                    <div className="header-right">
                       <button 
+                        className="action-btn secondary"
                         onClick={() => {
-                          // Go back to Employees tab and close the registration form
-                          setActiveTab('employees');
                           setShowEmployeeRegistration(false);
                           console.log('🔄 Back to Employees button clicked - returning to employees list');
                         }}
-                        style={{
-                          background: '#6b7280',
-                          color: 'white',
-                          border: 'none',
-                          borderRadius: '8px',
-                          padding: '8px 16px',
-                          cursor: 'pointer',
-                          fontSize: '12px',
-                          fontWeight: '600',
-                          transition: 'all 0.3s ease',
-                          boxShadow: '0 2px 8px rgba(107, 114, 128, 0.25)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          transform: 'translateY(0)',
-                          position: 'relative',
-                          zIndex: 1,
-                          pointerEvents: 'auto'
-                        }}
-                        onMouseEnter={(e) => {
-                          e.target.style.background = '#4b5563';
-                          e.target.style.transform = 'translateY(-1px)';
-                          e.target.style.boxShadow = '0 4px 12px rgba(107, 114, 128, 0.35)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.target.style.background = '#6b7280';
-                          e.target.style.transform = 'translateY(0)';
-                          e.target.style.boxShadow = '0 2px 8px rgba(107, 114, 128, 0.25)';
-                        }}
                       >
                         <i className="fas fa-arrow-left"></i>
-                        Back to Employees
+                        Back to Employees List
                       </button>
                     </div>
                   </div>
 
+                  <div style={{
+                    background: 'white',
+                    borderRadius: '12px',
+                    padding: '24px',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                    maxWidth: '100%'
+                  }}>
                   <EmployeeRegistrationForm 
                     isInDashboard={true}
                     onClose={() => setShowEmployeeRegistration(false)}
@@ -2585,42 +2718,80 @@ const SuperAdminDashboard = () => {
                       try {
                         const newEmployee = await employeesAPI.createEmployee(employeeData);
                         setEmployees(prev => [...prev, newEmployee]);
-                        // Try to ensure the employee unique ID is available immediately
+                        // Immediately compute and persist the correct employee display ID
                         try {
+                          // Try to generate or fetch the EMPLOYEE ID card right away
                           const gen = await idCardAPI.generateEmployeeIdCard(newEmployee.id);
                           if (gen && gen.cardId) {
                             setEmployeeUniqueIds(prev => ({ ...prev, [newEmployee.id]: gen.cardId }));
+                          } else {
+                            // If already exists, fetch and store only EMPLOYEE type
+                            const list = await idCardAPI.getIdCardsByHolder(newEmployee.id.toString());
+                            const employeeCards = Array.isArray(list) ? list.filter(card => (
+                              String(card.holderId) === String(newEmployee.id) &&
+                              (card.cardType === 'EMPLOYEE' || /(^|-)EMP(LOYEE)?(-|$)/i.test(card.cardId || ''))
+                            )) : [];
+                            const activeCard = employeeCards.find(card => card.status === 'ACTIVE') || employeeCards[0];
+                            if (activeCard) {
+                              setEmployeeUniqueIds(prev => ({ ...prev, [newEmployee.id]: activeCard.cardId }));
+                            }
                           }
                         } catch (e) {
-                          // If generation fails (e.g., permissions), ignore; it will appear later when generated
-                          console.warn('Could not generate employee ID card right after creation:', e);
+                          console.warn('Could not generate/fetch employee ID card immediately:', e);
                         }
                         alert('Employee created successfully!');
                         setShowEmployeeRegistration(false);
                       } catch (error) {
                         console.error('Error creating employee:', error);
-                        alert('Failed to create employee. Please try again.');
+                        const errorMessage = error.response?.data?.error || error.response?.data?.message || error.message || 'Failed to create employee. Please try again.';
+                        alert(errorMessage);
                       }
                     }}
                   />
                 </div>
+                </>
               ) : null}
 
-              {showDeleteModal && activeTab === 'employees' && (
-                <DeleteModal
-                  item={itemToDelete?.item}
-                  type={itemToDelete?.type}
-                  onClose={() => setShowDeleteModal(false)}
-                  onConfirm={confirmDelete}
-                  inlineMode={true}
-                />
-              )}
+              {/* Delete modal is rendered globally at the bottom */}
             </>
           )}
 
           {activeTab === 'fpo' && (
             <>
-              {showFPODetailsView && selectedFPODetails ? (
+              {showDeleteModal ? (
+                <div className="dashboard-main-content">
+                  <div className="superadmin-overview-header">
+                    <div className="header-left">
+                      <h2 className="superadmin-overview-title">Confirm Delete</h2>
+                      <p className="overview-description" style={{ color: '#dc2626', fontWeight: '600' }}>
+                        ⚠️ Are you sure you want to delete this {itemToDelete?.type}? This action cannot be undone.
+                      </p>
+                    </div>
+                    <div className="header-right">
+                      <button 
+                        className="action-btn secondary"
+                        onClick={() => {
+                          setShowDeleteModal(false);
+                          setItemToDelete(null);
+                        }}
+                      >
+                        <i className="fas fa-arrow-left"></i>
+                        Back to FPO List
+                      </button>
+                    </div>
+                  </div>
+
+                  <DeleteConfirmationInline
+                    item={itemToDelete?.item}
+                    type={itemToDelete?.type}
+                    onCancel={() => {
+                      setShowDeleteModal(false);
+                      setItemToDelete(null);
+                    }}
+                    onConfirm={confirmDelete}
+                  />
+                </div>
+              ) : showFPODetailsView && selectedFPODetails ? (
                 <FPODetailsView
                   fpo={selectedFPODetails}
                   onClose={() => {
@@ -2707,6 +2878,8 @@ const SuperAdminDashboard = () => {
                     setShowUsersView(false);
                     setSelectedFPOUsers(null);
                   }}
+                  onToast={(type, message) => setToast({ type, message })}
+                  userRole="SUPER_ADMIN"
                 />
               ) : (
                 <div className="superadmin-overview-section">
@@ -3030,32 +3203,28 @@ const SuperAdminDashboard = () => {
           )}
 
           {activeTab === 'personalization' && (
-            <div className="overview-section">
-              <div className="overview-header">
-                <h2 className="overview-title">Personalization</h2>
-                <p className="overview-description">Customize your dashboard and preferences.</p>
-              </div>
-              <div className="coming-soon">
-                <i className="fas fa-palette"></i>
-                <h3>Coming Soon</h3>
-                <p>Personalization features are under development.</p>
-              </div>
-            </div>
+            <PersonalizationTab 
+              isSuperAdmin={user?.role === 'SUPER_ADMIN'} 
+              onFormatsUpdated={() => {
+                // Refresh code formats when they are updated
+                configAPI.getAllCodeFormats().then(formats => {
+                  setCodeFormats(formats || []);
+                  console.log('📊 Code formats updated:', formats?.length || 0, 'formats');
+                }).catch(error => {
+                  console.error('❌ Failed to refresh code formats:', error);
+                });
+              }}
+            />
+          )}
+
+          {activeTab === 'configurations' && (
+            <ConfigurationDashboard />
           )}
 
           {activeTab === 'settings' && (
-            <div className="overview-section">
-              <div className="overview-header">
-                <h2 className="overview-title">Settings</h2>
-                <p className="overview-description">Configure system settings and preferences.</p>
-              </div>
-              <div className="coming-soon">
-                <i className="fas fa-cog"></i>
-                <h3>Coming Soon</h3>
-                <p>Settings panel is under development.</p>
-              </div>
-            </div>
+            <SettingsMasterList />
           )}
+
 
           {activeTab === 'my-account' && (
             <div className="overview-section">
@@ -3221,6 +3390,8 @@ const SuperAdminDashboard = () => {
           onReferBack={handleReferBackKYC}
         />
       )}
+
+      {/* Delete confirmation is now shown inline in the main content area */}
 
 
       {/* Hidden file input for photo upload */}

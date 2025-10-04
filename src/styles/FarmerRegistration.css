@@ -1,2 +1,698 @@
-/* Legacy shim for FarmerRegistration.css */
+/* Modern Farmer Registration Form Styles */
 
+.farmer-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  background: #f8fafc;
+  padding: 0;
+  margin: 0;
+}
+
+.farmer-wrapper.dashboard-mode {
+  min-height: auto;
+  background: transparent;
+  padding: 0;
+  max-height: 70vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-full {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.farmer {
+  width: 100%;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  padding: 0;
+  margin: 0;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Form Grid Layout */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  width: 100%;
+  padding: 24px;
+  flex: 1;
+  overflow-y: auto;
+  max-height: calc(70vh - 100px);
+  align-items: start;
+  grid-template-areas: "left right";
+}
+
+/* Ensure grid items take full width */
+.form-grid > * {
+  width: 100%;
+  min-width: 0;
+}
+
+.field-left {
+  grid-area: left;
+}
+
+.field-right {
+  grid-area: right;
+}
+
+.field-left,
+.field-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+}
+
+/* Form Groups */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+}
+
+/* Labels */
+.label {
+  font-weight: 600;
+  font-size: 13px;
+  color: #374151;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.required {
+  color: #dc2626;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.optional {
+  color: #6b7280;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+/* Input Fields */
+.input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #1f2937;
+  background-color: #ffffff;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  height: 44px;
+  box-sizing: border-box;
+  flex: 1;
+  display: block;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.input:hover {
+  border-color: #cbd5e1;
+}
+
+.input::placeholder {
+  color: #9ca3af;
+  font-size: 14px;
+}
+
+/* Photo Upload Section */
+.photo-group {
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.photo-box {
+  width: 100%;
+  height: 140px;
+  border: 2px dashed #d1d5db;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9fafb;
+  transition: all 0.2s ease;
+  margin-bottom: 8px;
+  position: relative;
+  overflow: hidden;
+  min-height: 140px;
+}
+
+.photo-box:hover {
+  border-color: #3b82f6;
+  background: #f0f9ff;
+}
+
+.photo-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.photo-placeholder {
+  color: #6b7280;
+  font-size: 14px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.photo-input {
+  width: 100%;
+  padding: 10px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.photo-input:hover {
+  border-color: #3b82f6;
+  background: #f0f9ff;
+}
+
+.photo-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Field Hints */
+.field-hint {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* Error Messages */
+.error {
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.reg-error {
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.error-text {
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+/* Form Steps Navigation */
+.form-steps {
+  display: flex;
+  justify-content: center;
+  padding: 20px 32px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e5e7eb;
+  flex-shrink: 0;
+}
+
+.step-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.step-indicator.active {
+  background: #3b82f6;
+  color: white;
+}
+
+.step-indicator.completed {
+  background: #10b981;
+  color: white;
+}
+
+.step-indicator.pending {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+/* Navigation Buttons */
+.form-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 32px;
+  background: #f8fafc;
+  border-top: 1px solid #e5e7eb;
+  flex-shrink: 0;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+}
+
+.btn {
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 120px;
+  height: 48px;
+  justify-content: center;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+}
+
+.btn-primary:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-secondary {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.btn-secondary:hover {
+  background: #e5e7eb;
+}
+
+.btn-success {
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.btn-success:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+}
+
+/* Form Header */
+.form-header {
+  text-align: center;
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #f3f4f6;
+}
+
+.form-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0 0 8px 0;
+}
+
+.form-subtitle {
+  font-size: 16px;
+  color: #6b7280;
+  margin: 0;
+}
+
+/* Progress Bar */
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+  transition: width 0.3s ease;
+}
+
+/* Special Input Types */
+input[type="date"] {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #6b7280;
+}
+
+input[type="tel"] {
+  letter-spacing: 1px;
+  width: 100%;
+  min-width: 0;
+}
+
+input[type="email"] {
+  width: 100%;
+  min-width: 0;
+}
+
+input[type="text"] {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Ensure all input types have consistent sizing */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+select {
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+}
+
+/* Fix placeholder text truncation */
+.input::placeholder {
+  color: #9ca3af;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: unset;
+  max-width: none;
+  width: auto;
+}
+
+/* Ensure form elements don't overflow */
+.farmer input,
+.farmer select {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Force consistent sizing for all form elements */
+.farmer .form-group input,
+.farmer .form-group select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  flex: 1 !important;
+}
+
+/* Ensure proper width for all input types in the farmer form */
+.farmer input[type="text"],
+.farmer input[type="email"],
+.farmer input[type="tel"],
+.farmer input[type="date"],
+.farmer select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Specific fixes for problematic fields */
+.farmer input[name="dateOfBirth"],
+.farmer input[name="contactNumber"],
+.farmer input[name="fatherName"],
+.farmer input[name="alternativeNumber"],
+.farmer select[name="alternativeType"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  height: 44px !important;
+  padding: 12px 14px !important;
+  font-size: 14px !important;
+}
+
+/* Force all form inputs to have consistent sizing */
+.farmer .form-group input,
+.farmer .form-group select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  height: 44px !important;
+  padding: 12px 14px !important;
+  font-size: 14px !important;
+  border: 2px solid #e5e7eb !important;
+  border-radius: 8px !important;
+}
+
+/* Override any conflicting styles */
+.farmer input,
+.farmer select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  height: 44px !important;
+  padding: 12px 14px !important;
+  font-size: 14px !important;
+  border: 2px solid #e5e7eb !important;
+  border-radius: 8px !important;
+  margin: 0 !important;
+  display: block !important;
+}
+
+/* Select Dropdown Styling */
+select.input {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  padding-right: 40px;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* File Input Styling */
+input[type="file"] {
+  cursor: pointer;
+}
+
+input[type="file"]::-webkit-file-upload-button {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  margin-right: 12px;
+  transition: all 0.2s ease;
+}
+
+input[type="file"]::-webkit-file-upload-button:hover {
+  background: #2563eb;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 20px;
+  }
+  
+  .farmer-wrapper.dashboard-mode {
+    max-height: 75vh;
+  }
+  
+  .form-grid {
+    max-height: calc(75vh - 100px);
+  }
+}
+
+@media (max-width: 768px) {
+  .farmer-wrapper.dashboard-mode {
+    max-height: 80vh;
+  }
+  
+  .form-grid {
+    padding: 16px;
+    gap: 16px;
+    max-height: calc(80vh - 100px);
+  }
+  
+  .form-steps {
+    padding: 12px 16px;
+  }
+  
+  .form-navigation {
+    padding: 16px;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .btn {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  
+  .photo-box {
+    height: 120px;
+  }
+  
+  .field-left,
+  .field-right {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .farmer-wrapper.dashboard-mode {
+    max-height: 95vh;
+  }
+  
+  .form-grid {
+    padding: 16px;
+    gap: 16px;
+    max-height: calc(95vh - 120px);
+  }
+  
+  .form-steps {
+    padding: 12px 16px;
+  }
+  
+  .form-navigation {
+    padding: 16px;
+  }
+  
+  .input {
+    padding: 12px 14px;
+    font-size: 16px; /* Prevent zoom on iOS */
+    height: 44px;
+  }
+  
+  .btn {
+    height: 44px;
+    padding: 12px 20px;
+  }
+  
+  .photo-box {
+    height: 140px;
+  }
+}
+
+/* Loading States */
+.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.loading .btn {
+  position: relative;
+}
+
+.loading .btn::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  right: 12px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Focus States for Accessibility */
+.input:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.btn:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+  .input {
+    border-width: 3px;
+  }
+  
+  .btn {
+    border: 2px solid currentColor;
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .input,
+  .btn,
+  .photo-box {
+    transition: none;
+  }
+  
+  .btn:hover {
+    transform: none;
+  }
+}

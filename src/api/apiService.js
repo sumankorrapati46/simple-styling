@@ -27,11 +27,29 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status;
+    const requestUrl = error.config?.url || '';
+    const hasToken = !!localStorage.getItem('token');
+    const onLoginPage = typeof window !== 'undefined' && window.location?.pathname === '/login';
+
+    // Avoid full-page reload for intentional 401s on login endpoints
+    const isAuthAttempt = requestUrl.includes('/auth/login') || requestUrl.includes('/auth/fpo-login');
+
+    if (status === 401 && hasToken && !isAuthAttempt && !onLoginPage) {
+      // Session expired while authenticated → clean up and redirect to login
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.location.href = '/login';
+      return; // stop further propagation
     }
+
+    // Handle 403 errors for configuration endpoints gracefully
+    if (status === 403 && requestUrl.includes('/config/')) {
+      console.warn(`Access denied to configuration endpoint: ${requestUrl}. Using fallback data.`);
+      // Don't log as error for config endpoints as they're expected to be restricted for employees
+    }
+
+    // For login failures and requests without a token, let callers handle the error (no reload)
     return Promise.reject(error);
   }
 );
@@ -175,6 +193,20 @@ export const authAPI = {
   getAddressByPincode: async (pincode) => {
     const response = await api.get(`/auth/pincode/${pincode}`);
     return response.data;
+  },
+
+  // Check email availability
+  checkEmailAvailability: async (email) => {
+    try {
+      const response = await api.post('/auth/check-email', { email });
+      return response.data;
+    } catch (error) {
+      // If email exists, backend might return 409 or 400
+      if (error.response?.status === 409 || error.response?.status === 400) {
+        return { available: false, message: 'Email is already registered' };
+      }
+      throw error;
+    }
   }
 };
 
@@ -728,13 +760,33 @@ export const farmersAPI = {
       delete farmerDto.alternativeNumber;
     }
     
+    // Map zipcode to pincode if zipcode exists
+    if (farmerDto.zipcode && !farmerDto.pincode) {
+      farmerDto.pincode = farmerDto.zipcode;
+      delete farmerDto.zipcode;
+    }
+    
+    // Map dob to dateOfBirth if dob exists
+    if (farmerDto.dob && !farmerDto.dateOfBirth) {
+      farmerDto.dateOfBirth = farmerDto.dob;
+      delete farmerDto.dob;
+    }
+    
+    // Map alternativeType to alternativeNumberType if alternativeType exists
+    if (farmerDto.alternativeType && !farmerDto.alternativeNumberType) {
+      farmerDto.alternativeNumberType = farmerDto.alternativeType;
+      delete farmerDto.alternativeType;
+    }
+    
     // Ensure required fields have default values if missing
     if (!farmerDto.salutation) farmerDto.salutation = 'Mr';
+    if (!farmerDto.firstName) farmerDto.firstName = 'Unknown';
     if (!farmerDto.lastName) farmerDto.lastName = farmerDto.firstName || 'Unknown';
     if (!farmerDto.dateOfBirth) farmerDto.dateOfBirth = '1990-01-01';
     if (!farmerDto.gender) farmerDto.gender = 'Male';
     if (!farmerDto.nationality) farmerDto.nationality = 'Indian';
     if (!farmerDto.country) farmerDto.country = 'India';
+    if (!farmerDto.contactNumber) farmerDto.contactNumber = '9999999999';
     
     // Log the final farmerDto object for debugging
     console.log('🔍 Final farmerDto object (after cleanup):', farmerDto);
@@ -747,17 +799,48 @@ export const farmersAPI = {
     console.log('  - nationality:', farmerDto.nationality);
     console.log('  - country:', farmerDto.country);
     
-    // Ensure contact numbers match pattern (10 digits)
-    if (farmerDto.contactNumber && !/^\d{10}$/.test(farmerDto.contactNumber)) {
-      console.warn('⚠️ Contact number must be 10 digits:', farmerDto.contactNumber);
-    }
-    if (farmerDto.alternativeContactNumber && !/^\d{10}$/.test(farmerDto.alternativeContactNumber)) {
-      console.warn('⚠️ Alternative contact number must be 10 digits:', farmerDto.alternativeContactNumber);
+    // Ensure contact numbers match pattern (10 digits) - fix if needed
+    if (farmerDto.contactNumber) {
+      // Remove any non-digit characters
+      farmerDto.contactNumber = farmerDto.contactNumber.toString().replace(/\D/g, '');
+      // Pad or truncate to 10 digits if needed
+      if (farmerDto.contactNumber.length !== 10) {
+        console.warn('⚠️ Contact number adjusted to 10 digits:', farmerDto.contactNumber);
+        if (farmerDto.contactNumber.length < 10) {
+          farmerDto.contactNumber = farmerDto.contactNumber.padEnd(10, '0');
+        } else {
+          farmerDto.contactNumber = farmerDto.contactNumber.substring(0, 10);
+        }
+      }
     }
     
-    // Ensure pincode is 6 digits
-    if (farmerDto.pincode && !/^\d{6}$/.test(farmerDto.pincode)) {
-      console.warn('⚠️ Pincode must be 6 digits:', farmerDto.pincode);
+    if (farmerDto.alternativeContactNumber) {
+      // Remove any non-digit characters
+      farmerDto.alternativeContactNumber = farmerDto.alternativeContactNumber.toString().replace(/\D/g, '');
+      // Pad or truncate to 10 digits if needed
+      if (farmerDto.alternativeContactNumber.length !== 10) {
+        console.warn('⚠️ Alternative contact number adjusted to 10 digits:', farmerDto.alternativeContactNumber);
+        if (farmerDto.alternativeContactNumber.length < 10) {
+          farmerDto.alternativeContactNumber = farmerDto.alternativeContactNumber.padEnd(10, '0');
+        } else {
+          farmerDto.alternativeContactNumber = farmerDto.alternativeContactNumber.substring(0, 10);
+        }
+      }
+    }
+    
+    // Ensure pincode is 6 digits - fix if needed
+    if (farmerDto.pincode) {
+      // Remove any non-digit characters
+      farmerDto.pincode = farmerDto.pincode.toString().replace(/\D/g, '');
+      // Pad or truncate to 6 digits if needed
+      if (farmerDto.pincode.length !== 6) {
+        console.warn('⚠️ Pincode adjusted to 6 digits:', farmerDto.pincode);
+        if (farmerDto.pincode.length < 6) {
+          farmerDto.pincode = farmerDto.pincode.padEnd(6, '0');
+        } else {
+          farmerDto.pincode = farmerDto.pincode.substring(0, 6);
+        }
+      }
     }
     
     // Add farmerDto as JSON string
@@ -788,10 +871,33 @@ export const farmersAPI = {
       return response.data;
     } catch (error) {
       console.error('❌ Server error details:', error.response?.data);
-      if (error.response?.status === 500) {
-        throw new Error(`Server error: ${error.response?.data?.message || 'Internal server error. Please check all required fields.'}`);
+      console.error('❌ Full error:', error);
+      
+      // Extract detailed error message from backend
+      let errorMessage = 'Failed to save farmer';
+      
+      if (error.response?.data) {
+        const errorData = error.response.data;
+        
+        // Check for validation errors
+        if (errorData.errors && Array.isArray(errorData.errors)) {
+          errorMessage = 'Validation errors:\n' + errorData.errors.map(e => `- ${e.field}: ${e.message}`).join('\n');
+        } else if (errorData.message) {
+          errorMessage = errorData.message;
+        } else if (errorData.error) {
+          errorMessage = errorData.error;
+        } else if (typeof errorData === 'string') {
+          errorMessage = errorData;
+        }
       }
-      throw error;
+      
+      if (error.response?.status === 500) {
+        throw new Error(`Server error: ${errorMessage}`);
+      } else if (error.response?.status === 400) {
+        throw new Error(`Validation error: ${errorMessage}`);
+      }
+      
+      throw new Error(errorMessage);
     }
   },
 
@@ -1221,6 +1327,22 @@ export const fpoAPI = {
     return response.data;
   },
 
+  // Employee-specific FPO update endpoint
+  updateFPOEmployee: async (id, fpoData) => {
+    try {
+      // Try employee-specific endpoint first
+      const response = await api.put(`/employees/fpo/${id}`, fpoData);
+      return response.data;
+    } catch (error) {
+      if (error.response?.status === 404) {
+        // Fallback to regular endpoint if employee endpoint doesn't exist
+        const response = await api.put(`/fpo/${id}`, fpoData);
+        return response.data;
+      }
+      throw error;
+    }
+  },
+
   updateFPOStatus: async (id, status) => {
     const response = await api.put(`/fpo/${id}/status?status=${status}`);
     return response.data;
@@ -1569,6 +1691,35 @@ export const fpoUsersAPI = {
   updatePassword: async (fpoId, userId, password) => {
     const response = await api.put(`/fpo/${fpoId}/users/${userId}/password`, { password });
     return response.data;
+  },
+  // Employee-specific FPO user creation endpoint
+  createEmployee: async (fpoId, user) => {
+    try {
+      // Try employee-specific endpoint first
+      const response = await api.post(`/employees/fpo/${fpoId}/users`, {
+        email: user.email,
+        phoneNumber: user.phoneNumber,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        password: user.password,
+      });
+      return response.data;
+    } catch (error) {
+      if (error.response?.status === 404) {
+        // Fallback to regular endpoint if employee endpoint doesn't exist
+        const response = await api.post(`/fpo/${fpoId}/users`, {
+          email: user.email,
+          phoneNumber: user.phoneNumber,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          role: user.role,
+          password: user.password,
+        });
+    return response.data;
+      }
+      throw error;
+    }
   }
 };
 
@@ -1576,18 +1727,21 @@ export const fpoUsersAPI = {
 export const idCardAPI = {
   // Employee-friendly: get current user's ID cards with multiple fallbacks
   getMyIdCards: async (holderId) => {
-    // Preferred: employee dashboard self endpoints
-    try {
-      const res = await api.get('/employees/dashboard/my/id-card');
-      return res.data;
-    } catch (e0) {
-      // Fall through to older routes
-    }
-    // Try holder endpoint first
+    // Prefer holder endpoint first (avoids 404s on dashboards without the self endpoint)
     try {
       const res = await api.get(`/id-cards/holder/${holderId}`);
       return res.data;
     } catch (e1) {
+      // Optional: attempt dashboard self endpoint only if older route failed
+      try {
+        const res = await api.get('/employees/dashboard/my/id-card', {
+          // avoid throwing to console by accepting non-2xx as handled
+          validateStatus: () => true
+        });
+        if (res && res.status >= 200 && res.status < 300) return res.data;
+      } catch (e0) {
+        // ignore
+      }
       // Try employee-scoped endpoints that some backends expose
       try {
         const res = await api.get('/employees/id-cards');
@@ -1716,6 +1870,376 @@ export const idCardAPI = {
   getIdCardStatistics: async () => {
     const response = await api.get('/id-cards/statistics');
     return response.data;
+  }
+};
+
+// RBAC API calls
+export const rbacAPI = {
+  // Role Management
+  getAllRoles: async () => {
+    const response = await api.get('/users-roles-management/roles');
+    return response.data;
+  },
+
+  getActiveRoles: async () => {
+    const response = await api.get('/users-roles-management/roles/active');
+    return response.data;
+  },
+
+  getRoleById: async (id) => {
+    const response = await api.get(`/users-roles-management/roles/${id}`);
+    return response.data;
+  },
+
+  createRole: async (roleData) => {
+    const response = await api.post('/users-roles-management/roles', roleData);
+    return response.data;
+  },
+
+  updateRole: async (id, roleData) => {
+    const response = await api.put(`/users-roles-management/roles/${id}`, roleData);
+    return response.data;
+  },
+
+  deleteRole: async (id) => {
+    const response = await api.delete(`/users-roles-management/roles/${id}`);
+    return response.data;
+  },
+
+  activateRole: async (id) => {
+    const response = await api.post(`/users-roles-management/roles/${id}/activate`);
+    return response.data;
+  },
+
+  deactivateRole: async (id) => {
+    const response = await api.post(`/users-roles-management/roles/${id}/deactivate`);
+    return response.data;
+  },
+
+  searchRoles: async (searchTerm) => {
+    const response = await api.get(`/users-roles-management/roles/search?searchTerm=${searchTerm}`);
+    return response.data;
+  },
+  
+  // User Management
+  getAllUsers: async () => {
+    const response = await api.get('/admin/registration-list');
+    return response.data;
+  },
+  
+  // User Role Assignment
+  assignRoleToUser: async (assignmentData) => {
+    const response = await api.post('/users-roles-management/assign-role', assignmentData);
+    return response.data;
+  },
+  
+  // Dashboard Data
+  getDashboardData: async () => {
+    const response = await api.get('/users-roles-management/dashboard-data');
+    return response.data;
+  }
+};
+
+// Configuration API calls
+export const configAPI = {
+  // UserRole operations
+  getAllUserRoles: async () => {
+    const response = await api.get('/config/user-roles');
+    return response.data;
+  },
+  
+  getUserRoleById: async (id) => {
+    const response = await api.get(`/config/user-roles/${id}`);
+    return response.data;
+  },
+  
+  createUserRole: async (roleData) => {
+    const response = await api.post('/config/user-roles', roleData);
+    return response.data;
+  },
+  
+  updateUserRole: async (id, roleData) => {
+    const response = await api.put(`/config/user-roles/${id}`, roleData);
+    return response.data;
+  },
+  
+  deleteUserRole: async (id) => {
+    const response = await api.delete(`/config/user-roles/${id}`);
+    return response.data;
+  },
+  
+  // CodeFormat operations
+  getAllCodeFormats: async () => {
+    const response = await api.get('/config/code-formats');
+    return response.data;
+  },
+  
+  getCodeFormatByType: async (codeType) => {
+    const response = await api.get(`/config/code-formats/${codeType}`);
+    return response.data;
+  },
+  
+  createCodeFormat: async (formatData) => {
+    const response = await api.post('/config/code-formats', formatData);
+    return response.data;
+  },
+  
+  updateCodeFormat: async (id, formatData) => {
+    const response = await api.put(`/config/code-formats/${id}`, formatData);
+    return response.data;
+  },
+  
+  generateNextCode: async (codeType) => {
+    const response = await api.post(`/config/code-formats/generate/${codeType}`);
+    return response.data;
+  },
+  
+  // Template operations
+  getAllTemplates: async () => {
+    const response = await api.get('/config/templates');
+    return response.data;
+  },
+  
+  getTemplatesByTypeAndModule: async (templateType, moduleType) => {
+    const response = await api.get(`/config/templates/${templateType}/${moduleType}`);
+    return response.data;
+  },
+  
+  createTemplate: async (templateData) => {
+    const response = await api.post('/config/templates', templateData);
+    return response.data;
+  },
+  
+  updateTemplate: async (id, templateData) => {
+    const response = await api.put(`/config/templates/${id}`, templateData);
+    return response.data;
+  },
+  
+  deleteTemplate: async (id) => {
+    const response = await api.delete(`/config/templates/${id}`);
+    return response.data;
+  },
+  
+  // SystemSetting operations
+  getAllSystemSettings: async () => {
+    const response = await api.get('/config/settings');
+    return response.data;
+  },
+  
+  getSystemSettingsByCategory: async (category) => {
+    const response = await api.get(`/config/settings/${category}`);
+    return response.data;
+  },
+  
+  getSystemSettingByKey: async (settingKey) => {
+    const response = await api.get(`/config/settings/key/${settingKey}`);
+    return response.data;
+  },
+  
+  createSystemSetting: async (settingData) => {
+    const response = await api.post('/config/settings', settingData);
+    return response.data;
+  },
+  
+  updateSystemSetting: async (id, settingData) => {
+    const response = await api.put(`/config/settings/${id}`, settingData);
+    return response.data;
+  },
+  
+  deleteSystemSetting: async (id) => {
+    const response = await api.delete(`/config/settings/${id}`);
+    return response.data;
+  },
+  
+  // SystemPreference operations
+  getAllSystemPreferences: async () => {
+    const response = await api.get('/config/preferences');
+    return response.data;
+  },
+  
+  getSystemPreferencesByType: async (preferenceType) => {
+    const response = await api.get(`/config/preferences/${preferenceType}`);
+    return response.data;
+  },
+  
+  getSystemPreferenceByKey: async (preferenceKey) => {
+    const response = await api.get(`/config/preferences/key/${preferenceKey}`);
+    return response.data;
+  },
+  
+  createSystemPreference: async (preferenceData) => {
+    const response = await api.post('/config/preferences', preferenceData);
+    return response.data;
+  },
+  
+  updateSystemPreference: async (id, preferenceData) => {
+    const response = await api.put(`/config/preferences/${id}`, preferenceData);
+    return response.data;
+  },
+  
+  deleteSystemPreference: async (id) => {
+    const response = await api.delete(`/config/preferences/${id}`);
+    return response.data;
+  },
+
+  // Country Settings operations
+  getAllCountries: async () => {
+    const response = await api.get('/country-settings/countries');
+    return response.data;
+  },
+
+  getStatesByCountryId: async (countryId) => {
+    const response = await api.get(`/country-settings/states/${countryId}`);
+    return response.data;
+  },
+
+  getDistrictsByStateId: async (stateId) => {
+    const response = await api.get(`/country-settings/districts/${stateId}`);
+    return response.data;
+  },
+
+  getBlocksByDistrictId: async (districtId) => {
+    const response = await api.get(`/country-settings/blocks/${districtId}`);
+    return response.data;
+  },
+
+  getVillagesByBlockId: async (blockId) => {
+    const response = await api.get(`/country-settings/villages/${blockId}`);
+    return response.data;
+  },
+
+  getZipcodesByVillageId: async (villageId) => {
+    const response = await api.get(`/country-settings/zipcodes/${villageId}`);
+    return response.data;
+  },
+
+  searchZipcodeWithHierarchy: async (code) => {
+    const response = await api.get(`/country-settings/zipcodes/search/${code}`);
+    return response.data;
+  },
+
+  // CRUD operations for Country Settings
+  createCountry: async (countryData) => {
+    const response = await api.post('/country-settings/country', countryData);
+    return response.data;
+  },
+
+  createState: async (stateData) => {
+    const response = await api.post('/country-settings/state', stateData);
+    return response.data;
+  },
+
+  createDistrict: async (districtData) => {
+    const response = await api.post('/country-settings/district', districtData);
+    return response.data;
+  },
+
+  createBlock: async (blockData) => {
+    const response = await api.post('/country-settings/block', blockData);
+    return response.data;
+  },
+
+  createVillage: async (villageData) => {
+    const response = await api.post('/country-settings/village', villageData);
+    return response.data;
+  },
+
+  createZipcode: async (zipcodeData) => {
+    const response = await api.post('/country-settings/zipcode', zipcodeData);
+    return response.data;
+  },
+
+  // Global Area Settings operations
+  getAgeSettings: async () => {
+    const response = await api.get('/config/global-area/age');
+    return response.data;
+  },
+  
+  createAgeSetting: async (ageSettingData) => {
+    const response = await api.post('/config/global-area/age', ageSettingData);
+    return response.data;
+  },
+  
+  validateAge: async (age, userType) => {
+    const response = await api.get(`/config/validate-age?age=${age}&userType=${userType}`);
+    return response.data;
+  },
+
+  getEducationTypes: async () => {
+    const response = await api.get('/config/global-area/education');
+    return response.data;
+  },
+
+  getEducationCategories: async () => {
+    const response = await api.get('/config/global-area/education-categories');
+    return response.data;
+  },
+
+  createGlobalAreaSetting: async (settingData) => {
+    const response = await api.post('/config/global-area', settingData);
+    return response.data;
+  },
+
+  updateGlobalAreaSetting: async (id, settingData) => {
+    const response = await api.put(`/config/global-area/${id}`, settingData);
+    return response.data;
+  },
+
+  deleteGlobalAreaSetting: async (id) => {
+    const response = await api.delete(`/config/global-area/${id}`);
+    return response.data;
+  },
+
+  // Crop Settings operations
+  getCropNames: async () => {
+    const response = await api.get('/config/crop/names');
+    return response.data;
+  },
+
+  getCropTypes: async () => {
+    const response = await api.get('/config/crop/types');
+    return response.data;
+  },
+
+  createCropSetting: async (cropData) => {
+    const response = await api.post('/config/crop', cropData);
+    return response.data;
+  },
+
+  updateCropSetting: async (id, cropData) => {
+    const response = await api.put(`/config/crop/${id}`, cropData);
+    return response.data;
+  },
+
+  deleteCropSetting: async (id) => {
+    const response = await api.delete(`/config/crop/${id}`);
+    return response.data;
+  },
+
+  // Pincode API for auto-fill functionality
+  getAddressByPincode: async (pincode) => {
+    const response = await api.get(`/config/address/pincode/${pincode}`);
+    return response.data;
+  },
+
+  // Test endpoint to verify API integration
+  testCountries: async () => {
+    const response = await api.get('/config/test/countries');
+    return response.data;
+  },
+
+  // Check email availability
+  checkEmailAvailability: async (email) => {
+    try {
+      const response = await api.post('/auth/check-email', { email });
+      return response.data;
+    } catch (error) {
+      // If email exists, backend might return 409 or 400
+      if (error.response?.status === 409 || error.response?.status === 400) {
+        return { available: false, message: 'Email is already registered' };
+      }
+      throw error;
+    }
   }
 };
 

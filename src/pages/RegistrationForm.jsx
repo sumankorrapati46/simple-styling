@@ -5,7 +5,7 @@ import * as yup from 'yup';
 import { authAPI } from '../api/apiService';
 import { Link, useLocation } from 'react-router-dom';
 // Using shared minimalist styles from Login.css
-// styles are imported globally via src/styles/_all.css
+import '../styles/Registration.css';
 import logo from '../assets/rightlogo.png';
 
 // Update Yup schema for password validation
@@ -13,7 +13,7 @@ const schema = yup.object().shape({
   name: yup
     .string()
     .required('Name is required')
-    .matches(/^[A-Za-z][A-Za-z .'-]*$/, 'Name must contain only letters and spaces'),
+    .matches(/^[A-Za-z]+( [A-Za-z]+)*$/, 'Name must contain only alphabets and spaces'),
   dateOfBirth: yup
     .string()
     .required('Date of Birth is required')
@@ -24,6 +24,7 @@ const schema = yup.object().shape({
       const ageDifMs = today - dob;
       const ageDate = new Date(ageDifMs);
       const age = Math.abs(ageDate.getUTCFullYear() - 1970);
+      // Age must be between 18 and 90 years
       return age >= 18 && age <= 90;
     }),
   gender: yup.string().required('Gender is required'),
@@ -38,11 +39,15 @@ const schema = yup.object().shape({
   password: yup
     .string()
     .required('Password is required')
-    .min(8, 'Password must be at least 8 characters')
-    .matches(/[A-Z]/, 'Password must contain at least one uppercase letter')
-    .matches(/[a-z]/, 'Password must contain at least one lowercase letter')
-    .matches(/[0-9]/, 'Password must contain at least one number')
-    .matches(/[@$!%*?&#^()_+\-=[\]{};':"\\|,.<>/?]/, 'Password must contain at least one special character'),
+    .test(
+      'strong-password',
+      'Password must be 8+ chars with uppercase, lowercase, number and special character',
+      (value) => {
+        if (!value) return false;
+        const strong = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&#^()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/;
+        return strong.test(value);
+      }
+    ),
 });
 
 const RegistrationForm = () => {
@@ -54,10 +59,13 @@ const RegistrationForm = () => {
     handleSubmit,
     reset,
     setError,
-    formState: { errors },
+    clearErrors,
+    formState: { errors, touchedFields },
+    trigger,
   } = useForm({
     resolver: yupResolver(schema),
     defaultValues: { role: initialRole },
+    mode: 'onBlur', // Validate on blur for immediate feedback
   });
 
   const [emailValue, setEmailValue] = useState('');
@@ -66,6 +74,9 @@ const RegistrationForm = () => {
   const [emailVerified, setEmailVerified] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
   const [formError, setFormError] = useState('');
+  const [emailAvailabilityError, setEmailAvailabilityError] = useState('');
+  const [isCheckingEmail, setIsCheckingEmail] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (!resendTimer) return;
@@ -73,9 +84,55 @@ const RegistrationForm = () => {
     return () => clearTimeout(timer);
   }, [resendTimer]);
 
+  // Email availability check function
+  const checkEmailAvailability = async (email) => {
+    console.log('Checking email availability for:', email);
+    
+    if (!email || !email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+      console.log('Email format invalid or empty');
+      setEmailAvailabilityError('');
+      return;
+    }
+
+    setIsCheckingEmail(true);
+    setEmailAvailabilityError('');
+
+    try {
+      console.log('Calling checkEmailAvailability API...');
+      const result = await authAPI.checkEmailAvailability(email);
+      console.log('Email availability result:', result);
+      
+      if (!result.available) {
+        console.log('Email is not available, setting error');
+        setEmailAvailabilityError(result.message || 'Email is already registered');
+        setError('email', { type: 'manual', message: result.message || 'Email is already registered' });
+      } else {
+        console.log('Email is available, clearing errors');
+        setEmailAvailabilityError('');
+        clearErrors('email');
+      }
+    } catch (error) {
+      console.error('Error checking email availability:', error);
+      console.error('Error response:', error.response);
+      console.error('Error status:', error.response?.status);
+      console.error('Error data:', error.response?.data);
+      // Show error for debugging
+      setEmailAvailabilityError(`Error checking email availability: ${error.message}`);
+    } finally {
+      setIsCheckingEmail(false);
+    }
+  };
+
   const handleSendOTP = async () => {
-    if (!emailValue.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+    const currentEmail = document.querySelector('input[name="email"]').value;
+    
+    if (!currentEmail || !currentEmail.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
       alert('Enter a valid email first');
+      return;
+    }
+
+    if (emailAvailabilityError) {
+      alert('Please use a different email address. This email is already registered.');
       return;
     }
     
@@ -94,8 +151,8 @@ const RegistrationForm = () => {
     }
     
     try {
-      console.log('Sending OTP to:', emailValue);
-      const response = await authAPI.sendOTP(emailValue);
+      console.log('Sending OTP to:', currentEmail);
+      const response = await authAPI.sendOTP(currentEmail);
       console.log('OTP send response:', response);
       setOtpSent(true);
       setResendTimer(30);
@@ -126,11 +183,13 @@ const RegistrationForm = () => {
       return;
     }
     
+    const currentEmail = document.querySelector('input[name="email"]').value;
+    
     try {
-      console.log('Verifying OTP for:', emailValue);
+      console.log('Verifying OTP for:', currentEmail);
       console.log('OTP entered:', otp);
       const response = await authAPI.verifyOTP({
-        email: emailValue,
+        email: currentEmail,
         otp: otp,
       });
       console.log('OTP verification response:', response);
@@ -153,6 +212,11 @@ const RegistrationForm = () => {
       return;
     }
 
+    if (emailAvailabilityError) {
+      alert('Please use a different email address. This email is already registered.');
+      return;
+    }
+
     try {
       console.log('Submitting registration data:', data);
       const response = await authAPI.register(data);
@@ -168,6 +232,7 @@ const RegistrationForm = () => {
       setEmailValue('');
       setOtp('');
       setFormError('');
+      setEmailAvailabilityError('');
       
       // Don't navigate to login - user needs to wait for approval
     } catch (error) {
@@ -226,43 +291,130 @@ const RegistrationForm = () => {
             <div className="form-grid-2">
               <div className="auth-field">
                 <label>Name <span className="required">*</span></label>
-                <input type="text" {...register('name')} className={errors.name ? 'error' : ''} placeholder="Enter your first name" />
-                {errors.name && <div className="error">{errors.name.message}</div>}
+                <input 
+                  type="text" 
+                  {...register('name')} 
+                  className={errors.name ? 'error' : ''} 
+                  placeholder="Enter your first name"
+                  inputMode="text"
+                  autoComplete="name"
+                  onBlur={() => trigger('name')}
+                />
+                <div className="field-feedback">{errors.name && <div className="error">{errors.name.message}</div>}</div>
               </div>
 
               <div className="auth-field">
                 <label>Gender <span className="required">*</span></label>
-                <select {...register('gender')} className={errors.gender ? 'error' : ''}>
+                <select 
+                  {...register('gender')} 
+                  className={errors.gender ? 'error' : ''}
+                  onBlur={() => trigger('gender')}
+                >
                   <option value="">Select gender</option>
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
                   <option value="Other">Other</option>
                 </select>
-                {errors.gender && <div className="error">{errors.gender.message}</div>}
+                <div className="field-feedback">{errors.gender && <div className="error">{errors.gender.message}</div>}</div>
               </div>
 
               <div className="auth-field grid-span-2">
                 <label>Date of Birth <span className="required">*</span></label>
-                <input type="date" {...register('dateOfBirth')} className={errors.dateOfBirth ? 'error' : ''} />
-                {errors.dateOfBirth && <div className="error">{errors.dateOfBirth.message}</div>}
+                <input 
+                  type="date" 
+                  {...register('dateOfBirth')} 
+                  className={errors.dateOfBirth ? 'error' : ''}
+                  onBlur={() => trigger('dateOfBirth')}
+                />
+                <div className="field-feedback">{errors.dateOfBirth && <div className="error">{errors.dateOfBirth.message}</div>}</div>
               </div>
 
               <div className="auth-field">
                 <label>Phone Number <span className="required">*</span></label>
-                <input type="text" {...register('phoneNumber')} className={errors.phoneNumber ? 'error' : ''} placeholder="Enter 10-digit number" />
-                {errors.phoneNumber && <div className="error">{errors.phoneNumber.message}</div>}
+                <input 
+                  type="text" 
+                  {...register('phoneNumber')} 
+                  className={errors.phoneNumber ? 'error' : ''} 
+                  placeholder="Enter 10-digit number"
+                  onBlur={() => trigger('phoneNumber')}
+                />
+                <div className="field-feedback">{errors.phoneNumber && <div className="error">{errors.phoneNumber.message}</div>}</div>
               </div>
 
               <div className="auth-field">
                 <label>Email Address <span className="required">*</span></label>
-                <input type="email" {...register('email')} value={emailValue} onChange={(e) => { setEmailValue(e.target.value); setOtpSent(false); setEmailVerified(false); }} className={errors.email ? 'error' : ''} placeholder="Enter your email" />
-                {errors.email && <div className="error">{errors.email.message}</div>}
+                <input 
+                  type="email" 
+                  {...register('email', {
+                    onChange: (e) => { 
+                      setEmailValue(e.target.value); 
+                      setOtpSent(false); 
+                      setEmailVerified(false);
+                      setEmailAvailabilityError('');
+                    }
+                  })} 
+                  className={errors.email || emailAvailabilityError ? 'error' : ''} 
+                  placeholder="Enter your email"
+                  onBlur={(e) => {
+                    trigger('email');
+                    checkEmailAvailability(e.target.value);
+                  }}
+                />
+                {isCheckingEmail && <div className="checking-inline">Checking email availability...</div>}
+                <div className="field-feedback">{(errors.email || emailAvailabilityError) && (
+                  <div className="error">{errors.email?.message || emailAvailabilityError}</div>
+                )}</div>
               </div>
 
               <div className="auth-field grid-span-2">
                 <label>Password <span className="required">*</span></label>
-                <input type="password" {...register('password')} className={errors.password ? 'error' : ''} placeholder="Enter a strong password" autoComplete="new-password" />
-                {errors.password && <div className="error">{errors.password.message}</div>}
+                <div style={{ position: 'relative' }}>
+                  <input 
+                    type={showPassword ? 'text' : 'password'} 
+                    {...register('password')} 
+                    className={errors.password ? 'error' : ''} 
+                    placeholder="Enter a strong password" 
+                    autoComplete="new-password"
+                    onBlur={() => trigger('password')}
+                    style={{ paddingRight: 40 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(v => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    title={showPassword ? 'Hide password' : 'Show password'}
+                    style={{
+                      position: 'absolute',
+                      right: 8,
+                      top: 0,
+                      bottom: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      background: 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      color: '#475569',
+                      padding: 2,
+                      lineHeight: 0
+                    }}
+                  >
+                    {showPassword ? (
+                      // Eye-slash SVG
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M3 3l18 18" stroke="#475569" strokeWidth="2" strokeLinecap="round"/>
+                        <path d="M10.58 10.58A3 3 0 0012 15a3 3 0 001.42-.38M9.88 4.24A10.53 10.53 0 0012 4c5 0 9.27 3.11 10.5 7.5-.43 1.53-1.26 2.9-2.38 4.03M6.11 6.11C4.3 7.33 2.93 9.17 2 11.5c.74 2.11 2.18 3.93 4.01 5.17A11.33 11.33 0 0012 20c1.26 0 2.47-.2 3.59-.58" stroke="#475569" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    ) : (
+                      // Eye SVG
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M1 12C2.73 7.61 7.06 4 12 4s9.27 3.61 11 8c-1.73 4.39-6.06 8-11 8S2.73 16.39 1 12z" stroke="#475569" strokeWidth="2" fill="none"/>
+                        <circle cx="12" cy="12" r="3" stroke="#475569" strokeWidth="2" fill="none"/>
+                      </svg>
+                    )}
+                  </button>
+                </div>
+                <div className="field-feedback">{errors.password && <div className="error">{errors.password.message}</div>}</div>
               </div>
             </div>
 
@@ -299,4 +451,4 @@ const RegistrationForm = () => {
   );
 };
 
-export default RegistrationForm; 
+export default RegistrationForm;

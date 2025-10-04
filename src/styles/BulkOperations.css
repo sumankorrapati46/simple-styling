@@ -1,0 +1,327 @@
+/* Modern styles for Bulk Operations */
+
+.bulk-operations { 
+  display: grid; 
+  gap: 18px; 
+  padding: 22px; 
+  background: radial-gradient(1200px 400px at 20% -10%, #e7f7ee 0%, transparent 60%), 
+              linear-gradient(180deg, #f2fbf6 0%, #ffffff 55%, #f7fdfa 100%); 
+  border: 1px solid #e5e7eb; 
+  border-radius: 18px; 
+  box-shadow: 0 24px 64px rgba(0,0,0,.08); 
+  width: 100%; 
+  max-width: none; 
+  margin: 0; 
+  backdrop-filter: saturate(1.1); 
+}
+
+.bulk-header h2 { 
+  margin: 0; 
+  font-size: 26px; 
+  color: #0f172a; 
+}
+
+.bulk-header p { 
+  margin: 4px 0 0; 
+  color: #64748b; 
+  font-size: 13px; 
+}
+
+.bulk-tabs { 
+  display: flex; 
+  gap: 12px; 
+  flex-wrap: wrap; 
+}
+
+.bulk-tabs .tab { 
+  background: #ffffff; 
+  color: #0f172a; 
+  border: 1px solid #e5e7eb; 
+  height: 38px; 
+  border-radius: 999px; 
+  padding: 0 16px; 
+  cursor: pointer; 
+  font-weight: 700; 
+  letter-spacing: .2px; 
+  transition: all .15s ease; 
+  box-shadow: 0 6px 14px rgba(2,6,23,.06); 
+}
+
+.bulk-tabs .tab:hover { 
+  transform: translateY(-1px); 
+  box-shadow: 0 10px 20px rgba(2,6,23,.08); 
+}
+
+.bulk-tabs .tab.active { 
+  background: linear-gradient(90deg, #006838 0%, #16a34a 100%); 
+  color: #fff; 
+  border-color: #0e7a4d; 
+  box-shadow: 0 10px 26px rgba(0,104,56,.22); 
+}
+
+.bulk-content .section-header { 
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between; 
+  gap: 12px; 
+}
+
+.bulk-content .section-header h3 { 
+  margin: 0; 
+  font-size: 20px; 
+  color: #0f172a; 
+  position: relative; 
+}
+
+.bulk-content .section-header h3:after { 
+  content: ""; 
+  position: absolute; 
+  left: 0; 
+  bottom: -6px; 
+  width: 36px; 
+  height: 3px; 
+  border-radius: 3px; 
+  background: #16a34a; 
+  opacity: .6; 
+}
+
+.template-downloads { 
+  display: flex; 
+  gap: 10px; 
+  flex-wrap: wrap; 
+}
+
+.template-btn { 
+  background: #006838; 
+  color: #fff; 
+  border: none; 
+  height: 38px; 
+  border-radius: 10px; 
+  padding: 0 14px; 
+  cursor: pointer; 
+  display: flex; 
+  align-items: center; 
+  gap: 8px; 
+  box-shadow: 0 8px 20px rgba(0,104,56,.18); 
+  transition: all .15s ease; 
+}
+
+.template-btn:hover { 
+  filter: brightness(.96); 
+  transform: translateY(-1px); 
+  box-shadow: 0 10px 24px rgba(0,104,56,.24); 
+}
+
+.import-form, .export-form, .assignment-form { 
+  display: grid; 
+  gap: 16px; 
+  margin-top: 12px; 
+  background: #fff; 
+  border: 1px solid #e5e7eb; 
+  border-radius: 14px; 
+  padding: 16px; 
+  box-shadow: 0 12px 28px rgba(2,6,23,.04); 
+}
+
+.form-group { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 6px; 
+}
+
+.form-group label { 
+  font-weight: 600; 
+  color: #334155; 
+  font-size: 14px; 
+}
+
+.form-group input, .form-group select, .file-input { 
+  height: 42px; 
+  border: 1px solid #e5e7eb; 
+  border-radius: 12px; 
+  padding: 0 12px; 
+  font-size: 14px; 
+  color: #0f172a; 
+  background: #fff; 
+  transition: border-color .15s ease, box-shadow .15s ease; 
+}
+
+.form-group input:focus, .form-group select:focus, .file-input:focus { 
+  outline: none; 
+  border-color: #cdeee0; 
+  box-shadow: 0 0 0 3px rgba(16,185,129,.16); 
+}
+
+.form-row { 
+  display: grid; 
+  grid-template-columns: 1fr 1fr; 
+  gap: 12px; 
+}
+
+.file-info { 
+  font-size: 12px; 
+  color: #64748b; 
+}
+
+.import-btn, .export-btn, .assignment-btn { 
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%); 
+  color: #fff; 
+  border: none; 
+  height: 44px; 
+  border-radius: 12px; 
+  padding: 0 18px; 
+  cursor: pointer; 
+  font-weight: 800; 
+  box-shadow: 0 10px 24px rgba(5,150,105,.22); 
+  transition: all .15s ease; 
+}
+
+.import-btn:disabled, .export-btn:disabled { 
+  background: #a7f3d0; 
+  box-shadow: none; 
+  cursor: not-allowed; 
+}
+
+.import-btn:hover:not(:disabled), .export-btn:hover:not(:disabled), .assignment-btn:hover { 
+  filter: brightness(.97); 
+  transform: translateY(-1px); 
+  box-shadow: 0 12px 28px rgba(5,150,105,.28); 
+}
+
+.import-btn { 
+  width: 100%; 
+}
+
+.import-status { 
+  border: 1px solid #e5e7eb; 
+  border-radius: 14px; 
+  background: #fff; 
+  padding: 14px; 
+  box-shadow: 0 12px 28px rgba(2,6,23,.04); 
+}
+
+.import-status.processing { 
+  border-color: #fde68a; 
+  background: #fffbeb; 
+}
+
+.import-status.completed { 
+  border-color: #cdeee0; 
+  background: #eafaf2; 
+}
+
+.import-status.failed { 
+  border-color: #fecaca; 
+  background: #fef2f2; 
+}
+
+.status-details { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
+  gap: 8px; 
+}
+
+.import-errors { 
+  margin-top: 10px; 
+}
+
+.error-list { 
+  display: grid; 
+  gap: 6px; 
+  max-height: 240px; 
+  overflow: auto; 
+}
+
+.error-item { 
+  display: flex; 
+  justify-content: space-between; 
+  gap: 12px; 
+  font-size: 12px; 
+  color: #7f1d1d; 
+  background: #fef2f2; 
+  border: 1px solid #fee2e2; 
+  border-radius: 8px; 
+  padding: 6px 8px; 
+}
+
+/* Custom Dropdown Styles */
+.custom-dropdown-container {
+  position: relative;
+  width: 100%;
+}
+
+.custom-dropdown-container input {
+  width: 100%;
+  padding-right: 40px;
+}
+
+.dropdown-arrow {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.custom-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  max-height: 200px;
+  overflow-y: auto;
+  margin-top: 4px;
+}
+
+.custom-dropdown-item {
+  padding: 12px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid #f3f4f6;
+  transition: background-color 0.2s ease;
+}
+
+.custom-dropdown-item:hover {
+  background-color: #f9fafb;
+}
+
+.custom-dropdown-item.no-results {
+  color: #6b7280;
+  font-style: italic;
+  cursor: default;
+}
+
+.employee-dropdown-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.employee-name {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.employee-email {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.employee-id {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+@media (max-width: 900px) { 
+  .form-row { 
+    grid-template-columns: 1fr; 
+  } 
+}
