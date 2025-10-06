@@ -45,9 +45,11 @@ import ConfigurationDashboard from '../components/ConfigurationDashboard';
 import PersonalizationTab from '../components/config/PersonalizationTab';
 import SettingsMasterList from '../components/SettingsMasterList';
 import '../styles/Dashboard.css';
+import { useBranding } from '../contexts/BrandingContext';
 
 const SuperAdminDashboard = () => {
   const { user, logout } = useAuth();
+  const { branding } = useBranding();
   const [showIdCardModal, setShowIdCardModal] = useState(false);
   const [currentCardId, setCurrentCardId] = useState(null);
   const [showIdCardContent, setShowIdCardContent] = useState(false);
@@ -1349,9 +1351,13 @@ const SuperAdminDashboard = () => {
       {/* Top Frame - Modern Professional Header */}
       <div className="dashboard-header">
         <div className="header-left">
-          <div className="logo-section">
-            <h1 className="logo-title">DATE</h1>
-            <p className="logo-subtitle">Digital Agristack</p>
+          <div className="logo-section" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {branding?.logoLight || branding?.logoDark ? (
+              <img src={branding.logoLight || branding.logoDark} alt={branding?.name || 'Logo'} style={{ height: 36, objectFit: 'contain' }} />
+            ) : (
+              <h1 className="logo-title">DATE</h1>
+            )}
+            <p className="logo-subtitle">{branding?.name || 'Digital Agristack'}</p>
           </div>
         </div>
         <div className="header-right">
@@ -1495,6 +1501,14 @@ const SuperAdminDashboard = () => {
           </div>
 
           <div 
+            className={`nav-item ${activeTab === 'companies' ? 'active' : ''}`}
+            onClick={() => setActiveTab('companies')}
+          >
+            <i className="fas fa-building"></i>
+            <span>Companies</span>
+          </div>
+
+          <div 
             className={`nav-item ${activeTab === 'settings' ? 'active' : ''}`}
             onClick={() => setActiveTab('settings')}
           >
@@ -1617,7 +1631,7 @@ const SuperAdminDashboard = () => {
                          {timeFilter === 'month' && '📅 This Month'}
                          {timeFilter === 'year' && '📅 This Year'}
                        </div>
-                     )}
+                    )}
                    </div>
 
                    <div className="stats-card">
@@ -3219,6 +3233,15 @@ const SuperAdminDashboard = () => {
 
           {activeTab === 'configurations' && (
             <ConfigurationDashboard />
+          )}
+
+          {activeTab === 'companies' && (
+            <div className="tab-wrapper">
+              {(() => {
+                const CompaniesTab = require('../components/CompaniesTab.jsx').default;
+                return <CompaniesTab />;
+              })()}
+            </div>
           )}
 
           {activeTab === 'settings' && (

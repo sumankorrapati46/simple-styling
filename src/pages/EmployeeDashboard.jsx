@@ -4715,12 +4715,31 @@ const EmployeeDashboard = () => {
 
         <div className="header-left">
 
-          <div className="logo-section">
-
-            <h1 className="logo-title">DATE</h1>
-
-            <p className="logo-subtitle">Digital Agristack</p>
-
+          <div className="logo-section" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {(() => {
+              try {
+                const Branding = require('../contexts/BrandingContext');
+                const useBranding = Branding.useBranding;
+                const { branding } = useBranding ? useBranding() : { branding: null };
+                return (
+                  <>
+                    {branding?.logoLight || branding?.logoDark ? (
+                      <img src={branding.logoLight || branding.logoDark} alt={branding?.name || 'Logo'} style={{ height: 36, objectFit: 'contain' }} />
+                    ) : (
+                      <h1 className="logo-title">DATE</h1>
+                    )}
+                    <p className="logo-subtitle">{branding?.name || 'Digital Agristack'}</p>
+                  </>
+                );
+              } catch (e) {
+                return (
+                  <>
+                    <h1 className="logo-title">DATE</h1>
+                    <p className="logo-subtitle">Digital Agristack</p>
+                  </>
+                );
+              }
+            })()}
           </div>
 
         </div>
